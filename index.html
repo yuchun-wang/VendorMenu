@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>今日菜攤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* surfaces: warm, never pure white */
+    --bg:#EFE3CB;
+    --surface:#FBF1DC;
+    --surface-2:#F3E4C4;
+    --field:#FFF6E0;
+    --line:#D3BD94;
+    --line-strong:#B89E72;
+    /* text */
+    --ink:#3B2A1E;
+    --muted:#6E5A46;
+    --cream:#FFF3D6;
+    /* roles */
+    --green:#2A6F45;
+    --green-soft:#CFE3C2;
+    --blue:#35708E;
+    --blue-soft:#C9DEE9;
+    --persimmon:#C23D1B;
+    --tangerine:#F4B77E;
+    --tangerine-edge:#E39A55;
+    --mustard:#F2C14E;
+    --mustard-edge:#D9A52B;
+    --danger:#B3331C;
+    --accent:var(--green);
+    --accent-soft:var(--green-soft);
+  }
+  .owner-mode{--accent:var(--blue);--accent-soft:var(--blue-soft);}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Huninn','Zen Maru Gothic','Noto Sans TC',sans-serif;font-weight:400;line-height:1.5;}
+  b,strong,h1,h2,h3{font-weight:400;}
+  button,input,select,textarea{font-family:inherit;color:inherit;}
+  small{font-size:.75rem;}
+  svg{display:block;}
+  .app{max-width:480px;margin:0 auto;padding-bottom:116px;min-height:100vh;}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;background:var(--accent);color:var(--cream);border-radius:0 0 36px 36px;padding:30px 64px 26px;text-align:center;border-bottom:3px solid rgba(59,42,30,.25);}
+  .hero .badge{display:inline-block;background:var(--mustard);color:var(--ink);font-size:.74rem;padding:3px 14px;border-radius:99px;margin-bottom:8px;}
+  .hero h1{margin:0;font-size:1.55rem;letter-spacing:.04em;}
+  .hero .sub{margin-top:8px;font-size:.78rem;color:var(--cream);opacity:.85;}
+  .hero-deco{position:absolute;top:28px;}
+  .hero-deco.l{left:14px;transform:rotate(-12deg);}
+  .hero-deco.r{right:14px;transform:rotate(12deg);}
+  .content{padding:22px 16px 0;}
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;background:var(--surface);border-top:2px solid var(--line);border-radius:26px 26px 0 0;box-shadow:0 -4px 14px rgba(120,90,50,.16);display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:50;}
+  .nav-item{flex:1;background:none;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:18px;cursor:pointer;color:var(--muted);font-size:.7rem;}
+  .nav-item .ni{position:relative;line-height:0;opacity:.8;}
+  .nav-item.active{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);}
+  .nav-item.active .ni{opacity:1;}
+  .dot{position:absolute;top:-2px;right:-5px;width:11px;height:11px;border-radius:50%;background:var(--persimmon);border:2px solid var(--surface);}
+  .back-owner{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:60;background:var(--blue);color:var(--cream);border:2px solid var(--ink);border-radius:99px;padding:8px 18px;font-size:.82rem;box-shadow:0 3px 0 rgba(59,42,30,.3);cursor:pointer;}
+
+  /* ---------- customer ---------- */
+  .notice-strip{width:100%;display:flex;align-items:center;gap:8px;background:var(--mustard);color:var(--ink);border:2px solid var(--mustard-edge);border-radius:16px;padding:10px 14px;margin-bottom:16px;font-size:.86rem;text-align:left;cursor:pointer;}
+  .notice-strip .ns-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .chev{color:var(--muted);}
+  .category-block{background:var(--tangerine);border:2px solid var(--tangerine-edge);border-radius:24px;padding:12px;margin-bottom:18px;}
+  .cat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 10px;}
+  .cat-head .cname{font-size:1.02rem;}
+  .cat-head .cprice{background:var(--persimmon);color:var(--cream);font-size:.9rem;padding:3px 13px;border-radius:99px;white-space:nowrap;}
+  .section-label{font-size:.95rem;margin:6px 4px 10px;padding-left:9px;border-left:5px solid var(--green);}
+  .item-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .mini-card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:9px;box-shadow:0 3px 0 var(--line);display:flex;gap:8px;align-items:flex-start;min-width:0;}
+  .mini-card.sold-out{opacity:.55;}
+  .mini-card.sold-out .thumb{filter:grayscale(1);}
+  .thumb{width:44px;height:44px;border-radius:50%;background:var(--green-soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .thumb .vi{display:block;width:86%;height:86%;}
+  .thumb .vi svg{width:100%;height:100%;}
+  .thumb.big{width:72px;height:72px;}
+  .mc-body{flex:1;min-width:0;}
+  .mc-body .l1{display:flex;justify-content:space-between;align-items:baseline;gap:4px;}
+  .mc-body .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem;}
+  .mc-body .price{color:var(--persimmon);font-size:.95rem;white-space:nowrap;flex-shrink:0;}
+  .mc-body .price small{color:var(--muted);font-size:.68rem;}
+  .mc-body .l2{margin-top:2px;font-size:.7rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .mc-body .l2 .ii{display:inline-block;vertical-align:-2px;margin-right:2px;}
+  .sold-tag{display:inline-block;background:var(--ink);color:var(--cream);font-size:.62rem;padding:1px 8px;border-radius:99px;}
+  .empty-note{text-align:center;padding:44px 20px;color:var(--muted);font-size:.9rem;}
+  .empty-note .big{display:flex;justify-content:center;margin-bottom:8px;}
+  .card{background:var(--surface);border:2px solid var(--line);border-radius:22px;box-shadow:0 3px 0 var(--line);padding:16px;margin-bottom:14px;}
+  .card-title{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .board-text{white-space:pre-wrap;font-size:.94rem;line-height:1.75;}
+  .line-card{text-align:center;}
+  .line-card .big{display:flex;justify-content:center;}
+  .line-card p{margin:6px 0 14px;font-size:.88rem;color:var(--muted);}
+  .line-btn{display:inline-flex;align-items:center;gap:8px;background:#06C755;color:var(--ink);text-decoration:none;padding:11px 24px;border-radius:99px;font-size:.95rem;border:2px solid var(--ink);box-shadow:0 3px 0 rgba(59,42,30,.3);}
+  .owner-link{display:block;margin:26px auto 0;background:none;border:none;color:var(--muted);font-size:.78rem;text-decoration:underline;cursor:pointer;padding:10px;}
+
+  /* ---------- lock ---------- */
+  .lock-screen{padding:40px 20px;text-align:center;}
+  .lock-screen p{font-size:.88rem;color:var(--muted);margin-bottom:18px;}
+  .pin-input{font-size:1.6rem;letter-spacing:.4em;text-align:center;width:180px;padding:10px 0 10px .4em;border:none;border-bottom:3px solid var(--accent);background:transparent;outline:none;}
+  .pin-input:focus{border-color:var(--persimmon);}
+  .error-text{color:var(--danger);font-size:.82rem;margin-top:10px;min-height:1.2em;}
+
+  /* ---------- buttons / fields ---------- */
+  .btn{display:inline-block;background:var(--ink);color:var(--cream);border:2px solid var(--ink);font-size:.95rem;padding:11px 26px;border-radius:99px;cursor:pointer;margin-top:16px;}
+  .btn.small{font-size:.82rem;padding:7px 16px;margin-top:0;}
+  .btn.main{background:var(--accent);border-color:var(--accent);}
+  .btn.warn{background:var(--persimmon);border-color:var(--persimmon);}
+  .btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line-strong);}
+  .btn.danger{background:var(--surface);color:var(--danger);border-color:#D9917F;}
+  .btn.full{display:block;width:100%;}
+  .btn .bi{display:inline-block;vertical-align:-5px;margin-right:4px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:5px;}
+  .field input,.field textarea,.field select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;font-size:.94rem;background:var(--field);outline:none;}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);}
+  .field textarea{resize:vertical;min-height:84px;}
+  .row2{display:flex;gap:10px;}
+  .row2 .field{flex:1;}
+  .chip-group{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{background:var(--field);border:2px solid var(--line);font-size:.82rem;padding:6px 14px;border-radius:99px;cursor:pointer;}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:var(--cream);}
+  .chip-scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-top:8px;-webkit-overflow-scrolling:touch;}
+  .chip-scroll::-webkit-scrollbar{display:none;}
+  .chip-scroll .chip{flex-shrink:0;padding:4px 12px;background:var(--accent-soft);border-color:var(--accent);}
+  .chip-hint{font-size:.72rem;color:var(--muted);margin-top:6px;}
+
+  .switch{position:relative;width:50px;height:30px;background:#A8957A;border-radius:99px;cursor:pointer;transition:background .2s;flex-shrink:0;border:2px solid var(--ink);}
+  .switch.on{background:var(--accent);}
+  .switch::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:var(--cream);transition:transform .2s;}
+  .switch.on::after{transform:translateX(20px);}
+  .instock-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:10px 14px;background:var(--surface-2);border-radius:14px;font-size:.9rem;}
+
+  /* ---------- owner ---------- */
+  .action-row{display:flex;gap:10px;margin-bottom:12px;}
+  .big-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border-radius:22px;border:2px dashed var(--accent);background:var(--surface);font-size:.96rem;cursor:pointer;}
+  .big-btn.primary{background:var(--tangerine);border:2px solid var(--tangerine-edge);box-shadow:0 3px 0 var(--tangerine-edge);}
+  .copy-btn{width:100%;display:flex;align-items:center;gap:12px;background:var(--accent-soft);border:2px solid var(--accent);border-radius:22px;padding:12px 16px;margin-bottom:18px;text-align:left;cursor:pointer;}
+  .copy-btn .ct{flex:1;display:flex;flex-direction:column;}
+  .copy-btn .ct small{color:var(--muted);}
+  .section-title{font-size:.96rem;margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:center;}
+  .section-title small{color:var(--muted);}
+  .item-card .ic-top{display:flex;align-items:center;gap:12px;}
+  .ic-info{flex:1;min-width:0;}
+  .ic-info .nm{font-size:1.02rem;}
+  .ic-info .sub{font-size:.82rem;color:var(--muted);display:flex;align-items:center;gap:4px;}
+  .ic-info .sub.price{color:var(--persimmon);}
+  .stock{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);}
+  .ic-actions{display:flex;gap:8px;margin-top:12px;}
+  .ic-actions .btn{flex:1;}
+  .photo-edit{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+  .photo-edit .pe-btns{display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
+  .edit-actions{display:flex;gap:8px;margin-top:6px;}
+  .edit-actions .btn{flex:1;}
+  .cat-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface-2);border-radius:16px;padding:10px 12px;margin-bottom:8px;}
+  .cat-row .info{font-size:.9rem;}
+  .cat-row .info span{display:block;color:var(--persimmon);font-size:.84rem;}
+  .icon-btn{border:none;background:none;font-size:.84rem;cursor:pointer;padding:6px 8px;color:var(--muted);text-decoration:underline;}
+  .icon-btn.del{color:var(--danger);}
+  .help{font-size:.8rem;color:var(--muted);margin:0 0 12px;line-height:1.6;}
+
+  /* copy screen */
+  .copy-head{margin-bottom:14px;}
+  .copy-head .back{background:none;border:none;color:var(--muted);font-size:.88rem;cursor:pointer;padding:4px 0;}
+  .copy-head h2{margin:4px 0 2px;font-size:1.2rem;}
+  .copy-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:9px 12px;margin-bottom:8px;box-shadow:0 3px 0 var(--line);}
+  .copy-row.exists{opacity:.5;}
+  .check{width:28px;height:28px;border-radius:50%;border:2px solid var(--line-strong);display:flex;align-items:center;justify-content:center;background:var(--field);cursor:pointer;flex-shrink:0;color:var(--cream);font-size:.9rem;}
+  .check.on{background:var(--accent);border-color:var(--accent);}
+  .copy-row .cr-info{flex:1;min-width:0;}
+  .copy-row .cr-info .nm{font-size:.96rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .copy-row .cr-info small{color:var(--muted);display:flex;align-items:center;gap:3px;flex-wrap:wrap;}
+  .price-box{display:flex;align-items:center;gap:4px;font-size:.8rem;color:var(--muted);flex-shrink:0;}
+  .price-box input{width:64px;padding:7px 8px;border:2px solid var(--line);border-radius:12px;font-size:.94rem;text-align:center;outline:none;background:var(--field);}
+  .price-box input:focus{border-color:var(--accent);}
+  .sticky-bar{position:sticky;bottom:88px;padding-top:8px;display:flex;gap:8px;}
+  .sticky-bar .btn{margin-top:0;box-shadow:0 3px 0 rgba(59,42,30,.25);}
+
+  /* modal + toast */
+  .modal-overlay{position:fixed;inset:0;background:rgba(59,42,30,.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:24px;}
+  .modal-box{background:var(--surface);border:2px solid var(--line-strong);border-radius:26px;padding:22px;max-width:320px;width:100%;}
+  .modal-msg{font-size:.94rem;margin-bottom:18px;line-height:1.6;text-align:center;}
+  .modal-actions{display:flex;gap:10px;}
+  .modal-actions .btn{flex:1;margin-top:0;}
+  #toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(14px);background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:99px;font-size:.88rem;opacity:0;pointer-events:none;transition:all .25s;z-index:900;max-width:90%;text-align:center;}
+  #toast.show{opacity:.96;transform:translateX(-50%) translateY(0);}
+  .loading{padding:80px 20px;text-align:center;color:var(--muted);}
+  .file-hidden{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div id="root"><div class="loading">載入中…</div></div>
+<div id="modalRoot"></div>
+<div id="toast"></div>
+<input type="file" id="photoInput" class="file-hidden" accept="image/*" multiple>
+<input type="file" id="editPhotoInput" class="file-hidden" accept="image/*">
+
+<script>
+(function(){
+  var KEY = 'stall-data';
+  var HIST_KEY = 'stall-history';
+  var PIN_KEY = 'stall-pin';
+  var CFG = window.STALL_CONFIG || {};
+  var sb = null;   // Supabase client; null = demo mode (data stays in this browser only)
+  if(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase && window.supabase.createClient){
+    try{ sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); }catch(e){ sb = null; }
+  }
+  var DEFAULT_PIN = '0000';
+  var DEFAULT_LINE_URL = 'https://line.me/ti/g2/aOV_jeTfJAOwgdhXLmyzBPedvcWFWpEEmeK9sA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default';
+  var COMMON_NAMES = ['高麗菜','小白菜','青江菜','地瓜葉','空心菜','菠菜','A菜','韭菜','小黃瓜','絲瓜','茄子','番茄','玉米','花椰菜','四季豆','南瓜','白蘿蔔','紅蘿蔔','馬鈴薯','洋蔥','青蔥','蒜頭','薑','辣椒','香菇','豆芽菜'];
+  var UNIT_PRESETS = ['斤','把','顆','包'];
+
+  /* =====================================================================
+     Illustrations: cute sticker-style SVGs (dark brown outline, flat fills,
+     little faces on the vegetables). No emoji anywhere.
+     ===================================================================== */
+  var OL = 'stroke="#4A3426" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+  function wrap(inner, size){
+    size = size || 40;
+    return '<svg viewBox="0 0 48 48" width="'+size+'" height="'+size+'" aria-hidden="true" focusable="false">'+inner+'</svg>';
+  }
+  function face(cx, cy, g){
+    g = g || 6;
+    return '<circle cx="'+(cx-g)+'" cy="'+cy+'" r="1.8" fill="#4A3426"/>'
+      + '<circle cx="'+(cx+g)+'" cy="'+cy+'" r="1.8" fill="#4A3426"/>'
+      + '<path d="M'+(cx-2.4)+' '+(cy+3.4)+' Q'+cx+' '+(cy+6)+' '+(cx+2.4)+' '+(cy+3.4)+'" fill="none" stroke="#4A3426" stroke-width="1.9" stroke-linecap="round"/>'
+      + '<circle cx="'+(cx-g-2.4)+'" cy="'+(cy+3.2)+'" r="2" fill="#F08A8A" opacity=".8"/>'
+      + '<circle cx="'+(cx+g+2.4)+'" cy="'+(cy+3.2)+'" r="2" fill="#F08A8A" opacity=".8"/>';
+  }
+  function leafy(stalk, leaf, leaf2){
+    return '<path d="M18 44 L16 26 Q24 21 32 26 L30 44 Q24 46 18 44Z" fill="'+stalk+'" '+OL+'/>'
+      + '<path d="M16 27 C5 23 5 9 17 8 C24 13 22 22 16 27Z" fill="'+leaf+'" '+OL+'/>'
+      + '<path d="M32 27 C43 23 43 9 31 8 C24 13 26 22 32 27Z" fill="'+leaf+'" '+OL+'/>'
+      + '<path d="M24 5 C31 9 31 20 24 26 C17 20 17 9 24 5Z" fill="'+leaf2+'" '+OL+'/>'
+      + face(24, 36, 4);
+  }
+  function longVeg(fill, h, dots){
+    var d = '';
+    (dots||[]).forEach(function(p){ d += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.3" fill="#2F6B3C"/>'; });
+    var y = 24 - h/2;
+    return '<g transform="rotate(-35 24 24)"><path d="M5 24 Q2 21 3 18" fill="none" stroke="#2F6B3C" stroke-width="2.6" stroke-linecap="round"/>'
+      + '<rect x="6" y="'+y+'" width="36" height="'+h+'" rx="'+(h/2)+'" fill="'+fill+'" '+OL+'/>'+d+face(24,24,6)+'</g>';
+  }
+  function carrot(fill, line){
+    return '<ellipse cx="17" cy="9" rx="3.2" ry="6" transform="rotate(-28 17 9)" fill="#6BBE5B" '+OL+'/>'
+      + '<ellipse cx="31" cy="9" rx="3.2" ry="6" transform="rotate(28 31 9)" fill="#6BBE5B" '+OL+'/>'
+      + '<ellipse cx="24" cy="7" rx="3.2" ry="6.5" fill="#7FCB6B" '+OL+'/>'
+      + '<path d="M12 17 Q24 10 36 17 Q34 34 24 45 Q14 34 12 17Z" fill="'+fill+'" '+OL+'/>'
+      + '<path d="M15 23 h3.5 M30 31 h3.5 M17 33 h3" stroke="'+line+'" stroke-width="2" stroke-linecap="round"/>'
+      + face(24, 24, 5.5);
+  }
+  function tuber(fill, spot){
+    return '<g transform="rotate(-20 24 26)"><path d="M8 26 C8 14 20 10 30 12 C40 14 44 22 42 30 C40 39 30 42 20 41 C12 40 8 34 8 26Z" fill="'+fill+'" '+OL+'/>'
+      + '<circle cx="15" cy="19" r="1.5" fill="'+spot+'"/><circle cx="35" cy="36" r="1.5" fill="'+spot+'"/><circle cx="37" cy="18" r="1.5" fill="'+spot+'"/>'
+      + face(24, 26, 6) + '</g>';
+  }
+  function bulb(fill, line){
+    return '<path d="M24 8 Q23 4 27 2" fill="none" stroke="#4A3426" stroke-width="2.4" stroke-linecap="round"/>'
+      + '<path d="M24 8 C25 15 38 19 38 31 C38 39 31 43 24 43 C17 43 10 39 10 31 C10 19 23 15 24 8Z" fill="'+fill+'" '+OL+'/>'
+      + '<path d="M17 20 C14 26 14 34 18 40 M31 20 C34 26 34 34 30 40" fill="none" stroke="'+line+'" stroke-width="1.9" stroke-linecap="round"/>'
+      + face(24, 31, 5.5);
+  }
+  function tree(canopy){
+    var c = [[14,22,8],[34,22,8],[24,14,9],[24,24,9]], u = '', f = '';
+    c.forEach(function(p){
+      u += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+canopy+'" stroke="#4A3426" stroke-width="4.8"/>';
+      f += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+canopy+'"/>';
+    });
+    return '<path d="M18 30 H30 V40 Q30 44 24 44 Q18 44 18 40Z" fill="#B4DB8F" '+OL+'/>' + u + f + face(24, 22, 5.5);
+  }
+
+  var DRAW = {
+    /* ---- vegetables ---- */
+    cabbage:function(){ return '<circle cx="24" cy="27" r="17" fill="#9ED27E" '+OL+'/>'
+      + '<path d="M24 11 C20 4 12 5 12 5 C13 11 18 13 24 11Z" fill="#6BBE5B" '+OL+'/>'
+      + '<path d="M10 22 Q24 12 38 22" fill="none" stroke="#5E9E48" stroke-width="2.2" stroke-linecap="round"/>'
+      + face(24, 32, 6); },
+    leafy:function(){ return leafy('#EAF2CC','#6DBE5B','#8FD16F'); },
+    scallion:function(){ return leafy('#FBF1DC','#4FA35A','#6DBE5B'); },
+    bean:function(){ return longVeg('#9BD05C', 15, [[12,19],[30,19],[20,30],[36,29]]); },
+    cucumber:function(){ return longVeg('#5DB36B', 20, [[12,17],[18,31],[32,17],[36,30]]); },
+    tomato:function(){ return '<circle cx="24" cy="27" r="16" fill="#E8553B" '+OL+'/>'
+      + '<path d="M13 15 Q18 20 24 16 Q30 20 35 15 Q30 11 24 13 Q18 11 13 15Z" fill="#6BBE5B" '+OL+'/>'
+      + '<path d="M24 14 L24 8" fill="none" '+OL+'/>'
+      + '<path d="M13 27 Q14 22 18 21" fill="none" stroke="#FFD9CF" stroke-width="2.2" stroke-linecap="round"/>'
+      + face(24, 29, 7); },
+    eggplant:function(){ return '<g transform="rotate(30 24 26)">'
+      + '<path d="M24 12 C33 12 37 20 36 30 C35 40 30 44 24 44 C18 44 13 40 12 30 C11 20 15 12 24 12Z" fill="#8A63C4" '+OL+'/>'
+      + '<path d="M15 16 Q24 8 33 16 Q24 22 15 16Z" fill="#6BBE5B" '+OL+'/>'
+      + '<path d="M24 11 L24 5" fill="none" '+OL+'/>' + face(24, 31, 6) + '</g>'; },
+    carrot:function(){ return carrot('#F28C38', '#C9661A'); },
+    radish:function(){ return carrot('#F2EBD9', '#C9BC9A'); },
+    corn:function(){ return '<path d="M24 5 C32 5 35 14 35 24 C35 34 30 41 24 41 C18 41 13 34 13 24 C13 14 16 5 24 5Z" fill="#F7C948" '+OL+'/>'
+      + '<g fill="#E5A92B"><circle cx="19" cy="11" r="1.5"/><circle cx="24" cy="10" r="1.5"/><circle cx="29" cy="11" r="1.5"/><circle cx="19" cy="35" r="1.5"/><circle cx="24" cy="36" r="1.5"/><circle cx="29" cy="35" r="1.5"/></g>'
+      + '<path d="M24 45 C11 42 8 28 13 18 C14 30 18 37 24 40Z" fill="#6BBE5B" '+OL+'/>'
+      + '<path d="M24 45 C37 42 40 28 35 18 C34 30 30 37 24 40Z" fill="#6BBE5B" '+OL+'/>'
+      + face(24, 22, 5.5); },
+    mushroom:function(){ return '<path d="M17 27 H31 V38 Q31 43 24 43 Q17 43 17 38Z" fill="#F6E8CA" '+OL+'/>'
+      + '<path d="M6 28 C6 12 42 12 42 28 Q24 32 6 28Z" fill="#C9804F" '+OL+'/>'
+      + '<circle cx="16" cy="21" r="2.4" fill="#F6E8CA"/><circle cx="26" cy="17" r="2" fill="#F6E8CA"/><circle cx="34" cy="23" r="2.2" fill="#F6E8CA"/>'
+      + face(24, 35, 3.8); },
+    pumpkin:function(){ return '<path d="M22 15 Q22 8 28 7" fill="none" stroke="#5E9E48" stroke-width="3.6" stroke-linecap="round"/>'
+      + '<ellipse cx="24" cy="29" rx="19" ry="14" fill="#F29B38" '+OL+'/>'
+      + '<path d="M15 16 C8 22 8 36 15 42 M33 16 C40 22 40 36 33 42" fill="none" stroke="#D97A1E" stroke-width="2.2" stroke-linecap="round"/>'
+      + face(24, 30, 6.5); },
+    onion:function(){ return bulb('#E5B4CC', '#B97A98'); },
+    garlic:function(){ return bulb('#F5EBD6', '#CDBE9C'); },
+    ginger:function(){ return tuber('#E3C58A', '#B8975A'); },
+    potato:function(){ return tuber('#D9B27A', '#A9834B'); },
+    sweetpotato:function(){ return tuber('#B9567A', '#8E3659'); },
+    taro:function(){ return tuber('#B9A7C9', '#8D7AA0'); },
+    chili:function(){ return '<g transform="rotate(35 24 25)">'
+      + '<path d="M24 7 C31 9 34 20 33 30 C32 38 28 44 24 44 C20 44 16 38 15 30 C14 20 17 9 24 7Z" fill="#E5483A" '+OL+'/>'
+      + '<path d="M18 11 Q24 4 30 11 Q24 14 18 11Z" fill="#6BBE5B" '+OL+'/>' + face(24, 27, 5) + '</g>'; },
+    broccoli:function(){ return tree('#4FA35A'); },
+    cauliflower:function(){ return tree('#F4EFE0'); },
+    /* ---- interface ---- */
+    camera:function(){ return '<path d="M17 12 L19 8 H29 L31 12Z" fill="#E5603B" '+OL+'/>'
+      + '<rect x="5" y="12" width="38" height="28" rx="7" fill="#F28C38" '+OL+'/>'
+      + '<circle cx="24" cy="26" r="9" fill="#BFE3F2" '+OL+'/><circle cx="24" cy="26" r="4" fill="#6FAFCF"/>'
+      + '<circle cx="37" cy="18" r="1.8" fill="#FFF3D6"/>'; },
+    plus:function(){ return '<circle cx="24" cy="24" r="17" fill="#7BC96F" '+OL+'/><path d="M24 15 V33 M15 24 H33" stroke="#FFF3D6" stroke-width="4.4" stroke-linecap="round"/>'; },
+    calendar:function(){ return '<rect x="6" y="10" width="36" height="32" rx="7" fill="#FBF1DC" '+OL+'/>'
+      + '<path d="M6 22 V17 Q6 10 13 10 H35 Q42 10 42 17 V22Z" fill="#E5603B" '+OL+'/>'
+      + '<path d="M16 6 V13 M32 6 V13" fill="none" '+OL+' />'
+      + '<path d="M16 32 L22 37 L33 27" fill="none" stroke="#2A6F45" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'; },
+    tag:function(){ return '<path d="M7 11 Q7 7 11 7 H25 Q27 7 28.5 8.5 L41 21 Q43.5 23.5 41 26 L26 41 Q23.5 43.5 21 41 L8.5 28.5 Q7 27 7 25Z" fill="#F2BC3F" '+OL+'/>'
+      + '<circle cx="15" cy="15" r="3.2" fill="#FBF1DC" '+OL+'/>'; },
+    megaphone:function(){ return '<path d="M13 30 L16 41 Q16.5 43 19 43 H21 Q23.5 43 22.8 40.4 L20 33Z" fill="#E5603B" '+OL+'/>'
+      + '<path d="M8 19 L30 9 Q33 8 33 11 V37 Q33 40 30 39 L8 29 Q6 28 6 26 V22 Q6 20 8 19Z" fill="#F28C38" '+OL+'/>'
+      + '<path d="M38 18 Q42 24 38 30" fill="none" '+OL+'/>'; },
+    gear:function(){ var t = ''; [0,45,90,135].forEach(function(a){ t += '<rect x="20" y="4" width="8" height="40" rx="3" fill="#8FB3C9" '+OL+' transform="rotate('+a+' 24 24)"/>'; });
+      return t + '<circle cx="24" cy="24" r="13.5" fill="#8FB3C9" '+OL+'/><circle cx="24" cy="24" r="5.5" fill="#FBF1DC" '+OL+'/>'; },
+    house:function(){ return '<rect x="11" y="23" width="26" height="19" rx="3" fill="#F6DFA6" '+OL+'/>'
+      + '<path d="M5 25 L24 7 L43 25Z" fill="#E5603B" '+OL+'/>'
+      + '<path d="M20 42 V34 Q24 30 28 34 V42Z" fill="#9A6B45" '+OL+'/>'; },
+    pin:function(){ return '<path d="M24 28 V43" fill="none" '+OL+'/>'
+      + '<path d="M16 8 H32 L30 22 Q36 25 36 29 H12 Q12 25 18 22Z" fill="#E5483A" '+OL+'/>'
+      + '<path d="M20 12 V18" stroke="#FFD9CF" stroke-width="2.4" stroke-linecap="round"/>'; },
+    chat:function(){ return '<path d="M10 9 H38 Q43 9 43 14 V28 Q43 33 38 33 H27 L18 41 V33 H10 Q5 33 5 28 V14 Q5 9 10 9Z" fill="#7FC8E6" '+OL+'/>'
+      + '<path d="M24 27 C14 21 17 15 21 15 C23 15 24 17 24 17 C24 17 25 15 27 15 C31 15 34 21 24 27Z" fill="#FBF1DC"/>'; },
+    chatLine:function(){ return '<path d="M10 9 H38 Q43 9 43 14 V28 Q43 33 38 33 H27 L18 41 V33 H10 Q5 33 5 28 V14 Q5 9 10 9Z" fill="#FFF3D6" '+OL+'/>'
+      + '<path d="M24 27 C14 21 17 15 21 15 C23 15 24 17 24 17 C24 17 25 15 27 15 C31 15 34 21 24 27Z" fill="#06C755"/>'; },
+    basket:function(){ return '<path d="M13 22 C13 6 35 6 35 22" fill="none" '+OL+'/>'
+      + '<circle cx="19" cy="20" r="6" fill="#6BBE5B" '+OL+'/><circle cx="30" cy="19" r="6" fill="#E8553B" '+OL+'/>'
+      + '<path d="M6 23 H42 L38 40 Q37.5 42 35.5 42 H12.5 Q10.5 42 10 40Z" fill="#E0A458" '+OL+'/>'
+      + '<path d="M15 28 L16 38 M24 28 V38 M33 28 L32 38" stroke="#B9783A" stroke-width="2" stroke-linecap="round"/>'; },
+    leaf:function(){ return '<path d="M8 38 C6 18 22 8 40 8 C42 26 30 42 10 40Z" fill="#7BC96F" '+OL+'/>'
+      + '<path d="M10 38 C18 28 26 20 34 14" fill="none" stroke="#4A3426" stroke-width="2" stroke-linecap="round"/>'; }
+  };
+  function ico(name, size){ var f = DRAW[name] || DRAW.leafy; return wrap(f(), size); }
+
+  // Order matters: more specific names come first.
+  var VEG_MAP = [
+    [['高麗菜','包心菜'],'cabbage'],
+    [['洋蔥'],'onion'],
+    [['蒜'],'garlic'],
+    [['韭菜','青蔥','蔥'],'scallion'],
+    [['薑'],'ginger'],
+    [['地瓜葉','番薯葉','空心菜','A菜','菠菜','青江菜','小白菜','白菜','芹菜','豆芽'],'leafy'],
+    [['四季豆','豆莢'],'bean'],
+    [['小黃瓜','大黃瓜','黃瓜','絲瓜','苦瓜'],'cucumber'],
+    [['番茄','蕃茄'],'tomato'],
+    [['茄子'],'eggplant'],
+    [['南瓜'],'pumpkin'],
+    [['辣椒'],'chili'],
+    [['玉米'],'corn'],
+    [['花椰菜'],'broccoli'],
+    [['花菜'],'cauliflower'],
+    [['紅蘿蔔','胡蘿蔔'],'carrot'],
+    [['白蘿蔔','蘿蔔'],'radish'],
+    [['馬鈴薯','洋芋'],'potato'],
+    [['地瓜','番薯'],'sweetpotato'],
+    [['芋頭'],'taro'],
+    [['木耳','香菇','菇'],'mushroom']
+  ];
+  function vegKind(name){
+    name = name || '';
+    for(var i=0;i<VEG_MAP.length;i++){
+      var keys = VEG_MAP[i][0];
+      for(var j=0;j<keys.length;j++){ if(name.indexOf(keys[j])!==-1) return VEG_MAP[i][1]; }
+    }
+    return 'leafy';
+  }
+  function vegSvg(name, size){ return ico(vegKind(name), size); }
+
+  /* ---------- helpers ---------- */
+  function uid(){return 'i'+Date.now()+Math.random().toString(36).slice(2,7);}
+  function pad(n){return String(n).padStart(2,'0');}
+  function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function todayStr(){return ymd(new Date());}
+  function parseYmd(s){var p=String(s).split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function addDays(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x;}
+  function daysBetween(a,b){return Math.round((parseYmd(b)-parseYmd(a))/86400000);}
+  function fmtMD(s){var d=parseYmd(s);return (d.getMonth()+1)+'/'+d.getDate();}
+  function fmtDate(iso){var d=new Date(iso);return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function ii(name, size){ return '<span class="ii">'+ico(name, size||14)+'</span>'; }
+
+  /* ---------- storage (shared storage if available, otherwise localStorage) ---------- */
+  var store = {
+    get: async function(k){
+      if(sb){
+        var r = await sb.from('kv').select('value').eq('key',k).maybeSingle();
+        if(r.error) throw r.error;
+        if(!r.data){ var nf = new Error('not found'); nf.notFound = true; throw nf; }
+        return {value:r.data.value};
+      }
+      if(window.storage && typeof window.storage.get==='function'){ return await window.storage.get(k,true); }
+      var v0 = localStorage.getItem(k);
+      if(v0===null){ var nf2 = new Error('not found'); nf2.notFound = true; throw nf2; }
+      return {value:v0};
+    },
+    set: async function(k,v){
+      if(sb){
+        var r = await sb.from('kv').upsert({key:k, value:v, updated_at:new Date().toISOString()});
+        if(r.error) throw r.error;
+        return true;
+      }
+      if(window.storage && typeof window.storage.set==='function'){ return await window.storage.set(k,v,true); }
+      localStorage.setItem(k,v); return true;
+    }
+  };
+
+  /* ---------- data ---------- */
+  function defaultData(){
+    var catId = uid();
+    return {
+      stallName:'阿爸阿母的菜攤',
+      updatedAt:new Date().toISOString(),
+      listDate:todayStr(),
+      lineUrl:DEFAULT_LINE_URL,
+      announcement:'',
+      categories: sb ? [] : [{id:catId,name:'今日特價區',priceLabel:'任選3樣 $100'}],
+      history:[],
+      items: sb ? [] : [
+        {id:uid(),name:'高麗菜',price:35,unit:'顆',categoryId:'',bestBefore:'',storageTip:'冷藏保存，建議3天內食用完畢',photo:'',inStock:true},
+        {id:uid(),name:'小黃瓜',price:25,unit:'斤',categoryId:catId,bestBefore:'',storageTip:'冷藏保存，建議2天內食用完畢',photo:'',inStock:true},
+        {id:uid(),name:'地瓜葉',price:30,unit:'把',categoryId:catId,bestBefore:'',storageTip:'建議當天或隔天食用最新鮮',photo:'',inStock:true}
+      ]
+    };
+  }
+  function migrate(d){
+    d.categories = d.categories || [];
+    d.history = d.history || [];
+    d.items = d.items || [];
+    if(d.lineUrl===undefined) d.lineUrl = DEFAULT_LINE_URL;
+    if(d.announcement===undefined) d.announcement = '';
+    if(!d.listDate) d.listDate = todayStr();
+    d.items.forEach(function(it){
+      if(it.categoryId===undefined) it.categoryId='';
+      if(it.photo===undefined) it.photo='';
+      delete it.recipes; delete it.recipe;
+    });
+    return d;
+  }
+
+  var state = {
+    data:null, mode:'customer', tab:'home', otab:'items', authed:false,
+    pinInput:'', pinError:'', editingId:null, editingCategoryId:null,
+    editPhoto:undefined, copyDraft:null,
+    loadError:false, loadedAt:null, historyLoaded:false, historyDirty:false, session:false, loginEmail:''
+  };
+  var root = document.getElementById('root');
+
+  // Loads the daily data. In backend mode a network error must NEVER fall back to defaults
+  // (the owner could then overwrite real data), so it is reported instead.
+  async function loadData(){
+    state.loadError = false;
+    try{
+      var res = await store.get(KEY);
+      var d = migrate(JSON.parse(res.value));
+      if(d.history && d.history.length){ state.historyLoaded = true; state.historyDirty = true; } // legacy: history stored inside main key
+      else{ d.history = state.data && state.historyLoaded ? state.data.history : []; }
+      state.data = d;
+    }catch(e){
+      if(sb && !e.notFound){ state.loadError = true; if(!state.data) state.data = defaultData(); return; }
+      state.data = defaultData();
+      state.historyLoaded = true;
+      if(!sb){ try{ await store.set(KEY, JSON.stringify(state.data)); }catch(e2){} }
+    }
+    state.loadedAt = state.data.updatedAt;
+  }
+  async function loadHistory(){
+    try{
+      var res = await store.get(HIST_KEY);
+      state.data.history = JSON.parse(res.value) || [];
+      state.historyLoaded = true;
+    }catch(e){
+      if(e.notFound || !sb){ if(!state.data.history) state.data.history = []; state.historyLoaded = true; }
+      else{ throw e; }
+    }
+  }
+  // returns true | false (failed) | 'conflict' (someone else saved in the meantime)
+  async function saveData(){
+    if(sb){
+      try{
+        var cur = await store.get(KEY);
+        var remote = JSON.parse(cur.value).updatedAt;
+        if(state.loadedAt && remote && remote !== state.loadedAt){
+          await loadData();
+          return 'conflict';
+        }
+      }catch(e){ if(!e.notFound) return false; }
+    }
+    state.data.updatedAt = new Date().toISOString();
+    var copy = Object.assign({}, state.data, {items: state.data.items.filter(function(i){return i.name;}), history: []});
+    try{
+      if(state.historyDirty && state.historyLoaded){
+        await store.set(HIST_KEY, JSON.stringify(state.data.history));
+        state.historyDirty = false;
+      }
+      await store.set(KEY, JSON.stringify(copy));
+      state.loadedAt = state.data.updatedAt;
+      return true;
+    }catch(e){ return false; }
+  }
+  async function getPin(){
+    try{ var res = await store.get(PIN_KEY); return JSON.parse(res.value).pin; }
+    catch(e){ return DEFAULT_PIN; }
+  }
+  async function setPin(p){
+    try{ await store.set(PIN_KEY, JSON.stringify({pin:p})); return true; }
+    catch(e){ return false; }
+  }
+
+  // New day: archive the previous list so the owner can copy it, and start an empty list.
+  function ensureToday(){
+    var d = state.data, t = todayStr();
+    if(d.listDate===t) return false;
+    var items = (d.items||[]).filter(function(i){return i.name;});
+    if(items.length){ d.history.unshift({date:d.listDate, items:items}); }
+    d.history = d.history.slice(0,7);
+    state.historyDirty = true;
+    d.history.forEach(function(h,idx){ if(idx>0){ h.items.forEach(function(i){ i.photo=''; }); } });
+    d.items = []; d.listDate = t;
+    return true;
+  }
+  function pruneDrafts(){
+    state.data.items = state.data.items.filter(function(i){return i.name;});
+    state.editingId = null; state.editPhoto = undefined;
+  }
+
+  /* ---------- modal / toast ---------- */
+  function showAlert(message){
+    var mr = document.getElementById('modalRoot');
+    mr.innerHTML = '<div class="modal-overlay"><div class="modal-box"><div class="modal-msg">'+esc(message)+'</div><div class="modal-actions"><button class="btn small main" id="modalOkBtn">好</button></div></div></div>';
+    document.getElementById('modalOkBtn').onclick = function(){ mr.innerHTML=''; };
+  }
+  function showConfirm(message, onYes){
+    var mr = document.getElementById('modalRoot');
+    mr.innerHTML = '<div class="modal-overlay"><div class="modal-box"><div class="modal-msg">'+esc(message)+'</div><div class="modal-actions"><button class="btn small ghost" id="modalCancelBtn">取消</button><button class="btn small warn" id="modalYesBtn">確定</button></div></div></div>';
+    document.getElementById('modalYesBtn').onclick = function(){ mr.innerHTML=''; onYes(); };
+    document.getElementById('modalCancelBtn').onclick = function(){ mr.innerHTML=''; };
+  }
+  var toastTimer;
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  }
+  async function persistAndFlash(msg){
+    var ok = await saveData();
+    render();
+    if(ok===true){ showToast(msg || '已儲存'); }
+    else if(ok==='conflict'){ showAlert('另一支手機剛剛更新過內容，已為你載入最新版本，請再操作一次'); }
+    else{ showAlert('儲存失敗，請檢查網路後再試一次'); }
+  }
+  function toTop(){ window.scrollTo(0,0); }
+
+  /* ---------- render root ---------- */
+  function render(){
+    if(!state.data){ root.innerHTML='<div class="loading">載入中…</div>'; return; }
+    if(state.loadError && state.mode!=='owner'){
+      root.innerHTML='<div class="loading">連不上資料庫，請檢查網路<br><br><button class="btn main" onclick="__retryLoad()">重新載入</button></div>'; return;
+    }
+    var y = window.scrollY || 0;
+    if(state.mode==='customer') renderCustomer();
+    else if(state.mode==='lock') renderLock();
+    else renderOwner();
+    window.scrollTo(0,y);
+  }
+
+  function renderNav(tabs, active, fn){
+    var h = '<nav class="bottom-nav">';
+    tabs.forEach(function(t){
+      h += '<button class="nav-item'+(t.key===active?' active':'')+'" onclick="'+fn+'(\''+t.key+'\')"><span class="ni">'+ico(t.icon,30)+(t.dot?'<i class="dot"></i>':'')+'</span><span>'+t.label+'</span></button>';
+    });
+    return h + '</nav>';
+  }
+  function heroHtml(badge, title, sub, decoL, decoR){
+    return '<header class="hero"><span class="hero-deco l">'+ico(decoL,46)+'</span><span class="hero-deco r">'+ico(decoR,46)+'</span>'
+      + '<div class="badge">'+badge+'</div><h1>'+esc(title)+'</h1><div class="sub">'+sub+'</div></header>';
+  }
+  function thumbHtml(it){
+    return it.photo ? '<img src="'+esc(it.photo)+'" alt="">' : '<span class="vi">'+vegSvg(it.name, 40)+'</span>';
+  }
+
+  /* ---------- customer ---------- */
+  function renderMiniCard(it, showPrice){
+    var h = '<div class="mini-card'+(it.inStock?'':' sold-out')+'"><div class="thumb">'+thumbHtml(it)+'</div><div class="mc-body">';
+    h += '<div class="l1"><span class="nm">'+esc(it.name)+'</span>';
+    if(showPrice){ h += '<span class="price">$'+esc(it.price)+'<small>/'+esc(it.unit||'份')+'</small></span>'; }
+    h += '</div>';
+    var l2 = '';
+    if(!it.inStock){ l2 = '<span class="sold-tag">今日售完</span>'; }
+    else{
+      var bits = [];
+      if(it.bestBefore) bits.push(ii('calendar',13)+fmtMD(it.bestBefore)+'前');
+      if(it.storageTip) bits.push(esc(it.storageTip));
+      l2 = bits.join('・');
+    }
+    if(l2) h += '<div class="l2">'+l2+'</div>';
+    return h + '</div></div>';
+  }
+  function byStock(a,b){ return (b.inStock?1:0)-(a.inStock?1:0); }
+
+  function renderHomeTab(){
+    var d = state.data, h = '';
+    var fresh = d.listDate===todayStr();
+    var items = fresh ? (d.items||[]).filter(function(i){return i.name;}) : [];
+    if(d.announcement && d.announcement.trim()){
+      var first = d.announcement.trim().split('\n')[0];
+      h += '<button class="notice-strip" onclick="__tab(\'board\')">'+ico('pin',22)+'<span class="ns-text">'+esc(first)+'</span><span class="chev">›</span></button>';
+    }
+    if(!items.length){
+      return h + '<div class="empty-note"><div class="big">'+ico('basket',72)+'</div>今天還沒更新<br><small>晚點再來看看，或到「社群」加入群組收通知</small></div>';
+    }
+    (d.categories||[]).forEach(function(cat){
+      var ci = items.filter(function(it){return it.categoryId===cat.id;}).sort(byStock);
+      if(!ci.length) return;
+      h += '<div class="category-block"><div class="cat-head"><span class="cname">'+esc(cat.name)+'</span><span class="cprice">'+esc(cat.priceLabel)+'</span></div><div class="item-grid">';
+      ci.forEach(function(it){ h += renderMiniCard(it,false); });
+      h += '</div></div>';
+    });
+    var singles = items.filter(function(it){return !it.categoryId;}).sort(byStock);
+    if(singles.length){
+      h += '<div class="section-label">單品定價</div><div class="item-grid">';
+      singles.forEach(function(it){ h += renderMiniCard(it,true); });
+      h += '</div>';
+    }
+    return h;
+  }
+  function renderBoardTab(){
+    var a = (state.data.announcement||'').trim();
+    if(!a) return '<div class="empty-note"><div class="big">'+ico('leaf',64)+'</div>目前沒有公告</div>';
+    return '<div class="card"><div class="card-title">'+ico('pin',26)+'<span>公佈欄</span></div><div class="board-text">'+esc(a)+'</div></div>';
+  }
+  function renderCommunityTab(){
+    var d = state.data, h = '';
+    if(d.lineUrl){
+      h += '<div class="card line-card"><div class="big">'+ico('chat',64)+'</div><p>加入 LINE 社群，掌握每日現貨與優惠</p><a class="line-btn" href="'+esc(d.lineUrl)+'" target="_blank" rel="noopener">'+ico('chatLine',24)+'加入社群</a></div>';
+    }else{
+      h += '<div class="empty-note"><div class="big">'+ico('chat',64)+'</div>社群連結還沒設定</div>';
+    }
+    h += '<button class="owner-link" onclick="__goLock()">老闆登入</button>';
+    return h;
+  }
+
+  function renderCustomer(){
+    var d = state.data;
+    var hasNotice = !!(d.announcement && d.announcement.trim());
+    var html = '<div class="app">';
+    html += heroHtml('今日菜單', d.stallName, '更新時間 '+fmtDate(d.updatedAt), 'cabbage', 'tomato');
+    html += '<div class="content">';
+    if(state.tab==='board') html += renderBoardTab();
+    else if(state.tab==='community') html += renderCommunityTab();
+    else html += renderHomeTab();
+    html += '</div>';
+    if(state.authed){ html += '<button class="back-owner" onclick="__backToOwner()">← 回老闆後台</button>'; }
+    html += renderNav([
+      {key:'home',icon:'cabbage',label:'今日現貨'},
+      {key:'board',icon:'pin',label:'公佈欄',dot:hasNotice},
+      {key:'community',icon:'chat',label:'社群'}
+    ], state.tab, '__tab');
+    html += '</div>';
+    root.innerHTML = html;
+  }
+  window.__tab = function(k){ state.tab=k; render(); toTop(); };
+  window.__backToOwner = function(){ state.mode='owner'; render(); toTop(); };
+
+  /* ---------- lock ---------- */
+  window.__goLock = function(){
+    if(sb && state.session){ enterOwner(); return; }
+    state.mode='lock'; state.pinError=''; state.pinInput=''; render(); toTop();
+  };
+  function renderLock(){
+    var html = '<div class="app owner-mode">';
+    html += heroHtml('老闆專用', '老闆登入', sb ? '輸入帳號與密碼' : '輸入管理密碼', 'carrot', 'pumpkin');
+    if(sb){
+      html += '<div class="lock-screen"><p>請輸入老闆的 Email 與密碼</p>';
+      html += '<div class="field"><input id="emailField" type="email" autocomplete="username" placeholder="Email" value="'+esc(state.loginEmail)+'"></div>';
+      html += '<div class="field"><input id="passField" type="password" autocomplete="current-password" placeholder="密碼"></div>';
+      html += '<div class="error-text">'+esc(state.pinError)+'</div>';
+      html += '<div><button class="btn main" id="loginBtn" onclick="__submitLogin()">登入</button></div>';
+    }else{
+      html += '<div class="lock-screen"><p>請輸入 4 碼管理密碼（預設 0000，登入後可修改）</p>';
+      html += '<input class="pin-input" id="pinField" type="tel" inputmode="numeric" maxlength="4" value="'+esc(state.pinInput)+'" placeholder="····">';
+      html += '<div class="error-text">'+esc(state.pinError)+'</div>';
+      html += '<div><button class="btn main" onclick="__submitPin()">登入</button></div>';
+    }
+    html += '<div style="margin-top:8px;"><button class="btn small ghost" onclick="__backToCustomer()">返回首頁</button></div></div></div>';
+    root.innerHTML = html;
+    if(sb){
+      var ef = document.getElementById('emailField'), pf = document.getElementById('passField');
+      ef.addEventListener('input',function(e){ state.loginEmail = e.target.value; });
+      pf.addEventListener('keydown',function(e){ if(e.key==='Enter') window.__submitLogin(); });
+      (state.loginEmail ? pf : ef).focus();
+      return;
+    }
+    var f = document.getElementById('pinField'); f.focus();
+    f.addEventListener('input',function(e){ state.pinInput=e.target.value.replace(/\D/g,'').slice(0,4); e.target.value=state.pinInput; });
+    f.addEventListener('keydown',function(e){ if(e.key==='Enter') window.__submitPin(); });
+  }
+  window.__backToCustomer = function(){ state.mode='customer'; state.tab='community'; render(); toTop(); };
+  window.__retryLoad = async function(){ await loadData(); render(); };
+
+  // Entering the back-office always starts from the freshest data on the server.
+  async function enterOwner(){
+    await loadData();
+    if(state.loadError){ state.mode='owner'; state.authed=true; render(); showAlert('連不上資料庫，請檢查網路後再試'); return; }
+    try{ if(!state.historyLoaded || sb) await loadHistory(); }
+    catch(e){ showAlert('讀取昨天的資料失敗，請檢查網路後再試'); return; }
+    state.authed = true; state.mode = 'owner'; state.otab = 'items'; state.pinError = '';
+    if(ensureToday()){
+      var r = await saveData();
+      if(r!==true) showAlert('今天的清單建立失敗，請檢查網路後再試');
+    }
+    render(); toTop();
+  }
+  window.__submitPin = async function(){
+    var pin = await getPin();
+    if(state.pinInput===pin){ await enterOwner(); }
+    else{ state.pinError = '密碼不正確，請再試一次'; render(); }
+  };
+  window.__submitLogin = async function(){
+    var email = (document.getElementById('emailField').value||'').trim();
+    var pass = document.getElementById('passField').value||'';
+    state.loginEmail = email;
+    if(!email || !pass){ state.pinError='請輸入 Email 與密碼'; render(); return; }
+    var btn = document.getElementById('loginBtn'); if(btn){ btn.disabled = true; btn.textContent = '登入中…'; }
+    var r;
+    try{ r = await sb.auth.signInWithPassword({email:email, password:pass}); }
+    catch(e){ r = {error:e}; }
+    if(r.error){
+      var net = /fetch|network/i.test(String(r.error.message||''));
+      state.pinError = net ? '連不上網路，請稍後再試' : 'Email 或密碼不正確';
+      render(); return;
+    }
+    state.session = true; state.pinError = '';
+    await enterOwner();
+  };
+
+  /* ---------- owner shell ---------- */
+  function renderOwner(){
+    var d = state.data;
+    var html = '<div class="app owner-mode">';
+    html += heroHtml('老闆後台', d.stallName, '更新時間 '+fmtDate(d.updatedAt), 'carrot', 'pumpkin');
+    html += '<div class="content">';
+    if(state.otab==='cats') html += renderOwnerCats();
+    else if(state.otab==='board') html += renderOwnerBoard();
+    else if(state.otab==='settings') html += renderOwnerSettings();
+    else html += renderOwnerItems();
+    html += '</div>';
+    html += renderNav([
+      {key:'items',icon:'carrot',label:'商品'},
+      {key:'cats',icon:'tag',label:'分類'},
+      {key:'board',icon:'megaphone',label:'公告'},
+      {key:'settings',icon:'gear',label:'設定'},
+      {key:'home',icon:'house',label:'首頁'}
+    ], state.otab, '__ownerNav');
+    html += '</div>';
+    root.innerHTML = html;
+    var cd = document.getElementById('f_best_custom');
+    if(cd){ cd.addEventListener('change', function(){ document.getElementById('f_best').value = this.value; }); }
+  }
+  window.__ownerNav = function(k){
+    pruneDrafts();
+    state.editingCategoryId = null; state.copyDraft = null;
+    if(k==='home'){ state.mode='customer'; state.tab='home'; }
+    else{ state.otab = k; }
+    render(); toTop();
+  };
+  window.__logout = function(){
+    if(sb){ state.session=false; try{ sb.auth.signOut(); }catch(e){} }
+    pruneDrafts(); state.copyDraft=null; state.authed=false; state.mode='customer'; state.tab='home';
+    render(); toTop();
+  };
+
+  /* ---------- owner: items ---------- */
+  function categoryLabel(catId){
+    var cat = (state.data.categories||[]).find(function(c){return c.id===catId;});
+    return cat ? cat.name+'　'+cat.priceLabel : '';
+  }
+  function blankItem(){ return {id:uid(),name:'',price:'',unit:'把',categoryId:'',bestBefore:'',storageTip:'',photo:'',inStock:true}; }
+
+  function renderOwnerItems(){
+    if(state.copyDraft) return renderCopyScreen();
+    var d = state.data, h = '';
+    h += '<div class="action-row"><button class="big-btn primary" onclick="__pickPhotos()">'+ico('camera',38)+'拍照上架</button><button class="big-btn" onclick="__addItem()">'+ico('plus',38)+'手動新增</button></div>';
+    var last = d.history && d.history[0];
+    if(last){
+      h += '<button class="copy-btn" onclick="__openCopy()">'+ico('calendar',36)+'<span class="ct"><span>同昨天複製</span><small>'+fmtMD(last.date)+' 賣過的 '+last.items.length+' 項，只要勾有無、改價格</small></span><span class="chev">›</span></button>';
+    }
+    h += '<div class="section-title"><span>今日上架</span><small>共 '+d.items.filter(function(i){return i.name;}).length+' 項</small></div>';
+    if(!d.items.length){
+      h += '<div class="empty-note" style="padding:30px 20px;"><div class="big">'+ico('basket',64)+'</div>今天還沒有品項<br><small>拍張照片，或用上面的「同昨天複製」快速上架</small></div>';
+    }
+    d.items.forEach(function(it){
+      h += (state.editingId===it.id) ? renderEditCard(it) : renderItemSummary(it);
+    });
+    return h;
+  }
+
+  function renderItemSummary(it){
+    var h = '<div class="card item-card"><div class="ic-top"><div class="thumb">'+thumbHtml(it)+'</div><div class="ic-info"><div class="nm">'+(esc(it.name)||'（未命名）')+'</div>';
+    if(it.categoryId){ h += '<div class="sub">'+ico('tag',15)+esc(categoryLabel(it.categoryId))+'</div>'; }
+    else{ h += '<div class="sub price">$'+esc(it.price||0)+' / '+esc(it.unit||'')+'</div>'; }
+    h += '</div><div class="stock"><div class="switch'+(it.inStock?' on':'')+'" onclick="__quickToggleStock(\''+it.id+'\')"></div><small>'+(it.inStock?'有貨':'售完')+'</small></div></div>';
+    h += '<div class="ic-actions"><button class="btn small ghost" onclick="__editItem(\''+it.id+'\')">編輯</button><button class="btn small danger" onclick="__deleteItem(\''+it.id+'\')">刪除</button></div></div>';
+    return h;
+  }
+
+  function renderUnitField(it){
+    var val = it.unit || '';
+    var isPreset = UNIT_PRESETS.indexOf(val)!==-1;
+    var h = '<div class="field"><label>單位</label><select id="f_unit_select" onchange="__toggleUnitCustom(this.value)">';
+    UNIT_PRESETS.forEach(function(p){ h += '<option value="'+p+'"'+(val===p?' selected':'')+'>'+p+'</option>'; });
+    h += '<option value="__custom__"'+(!isPreset?' selected':'')+'>自訂</option></select>';
+    h += '<input id="f_unit_custom" placeholder="輸入自訂單位" value="'+(!isPreset?esc(val):'')+'" style="margin-top:6px;display:'+(!isPreset?'block':'none')+';"></div>';
+    return h;
+  }
+  window.__toggleUnitCustom = function(val){
+    var box = document.getElementById('f_unit_custom');
+    if(box) box.style.display = (val==='__custom__') ? 'block' : 'none';
+  };
+
+  function bestBeforeMode(val){
+    if(!val) return '';
+    var diff = daysBetween(todayStr(), val);
+    if(diff===3) return '3d';
+    if(diff===7) return '7d';
+    if(diff===14) return '14d';
+    return 'custom';
+  }
+  function renderBestBeforeField(it){
+    var val = it.bestBefore || '';
+    var mode = bestBeforeMode(val);
+    var chips = [['3d','三天內'],['7d','一週內'],['14d','兩週內'],['custom','自訂']];
+    var h = '<div class="field"><label>賞味期限（選填）</label><div class="chip-group" id="bestChipGroup">';
+    chips.forEach(function(c){ h += '<button type="button" class="chip'+(mode===c[0]?' active':'')+'" data-key="'+c[0]+'" onclick="__setBestBefore(\''+c[0]+'\')">'+c[1]+'</button>'; });
+    h += '</div><input type="hidden" id="f_best" value="'+esc(val)+'">';
+    h += '<input type="date" id="f_best_custom" value="'+esc(val)+'" style="margin-top:8px;display:'+(mode==='custom'?'block':'none')+';"></div>';
+    return h;
+  }
+  window.__setBestBefore = function(key){
+    var group = document.getElementById('bestChipGroup');
+    Array.prototype.forEach.call(group.children, function(c){ c.classList.toggle('active', c.getAttribute('data-key')===key); });
+    var custom = document.getElementById('f_best_custom');
+    var hidden = document.getElementById('f_best');
+    if(key==='custom'){ custom.style.display='block'; hidden.value = custom.value || ''; return; }
+    custom.style.display='none';
+    var days = key==='3d'?3:key==='7d'?7:14;
+    hidden.value = ymd(addDays(parseYmd(todayStr()), days));
+  };
+
+  function suggestNames(currentId){
+    var d = state.data, taken = {}, out = [], seen = {};
+    d.items.forEach(function(i){ if(i.name && i.id!==currentId) taken[i.name]=true; });
+    function add(n){ if(n && !taken[n] && !seen[n]){ seen[n]=true; out.push(n); } }
+    (d.history||[]).forEach(function(h){ h.items.forEach(function(i){ add(i.name); }); });
+    COMMON_NAMES.forEach(add);
+    return out.slice(0,30);
+  }
+  function currentEditPhoto(){
+    var it = state.data.items.find(function(x){return x.id===state.editingId;});
+    return state.editPhoto!==undefined ? state.editPhoto : (it ? it.photo : '');
+  }
+  function previewHtml(url, name){
+    return url ? '<img src="'+esc(url)+'" alt="">' : '<span class="vi">'+vegSvg(name, 60)+'</span>';
+  }
+  function updatePreview(){
+    var p = document.getElementById('photoPreview'); if(!p) return;
+    var nm = document.getElementById('f_name');
+    p.innerHTML = previewHtml(currentEditPhoto(), nm ? nm.value : '');
+  }
+
+  function renderEditCard(it){
+    var cats = state.data.categories||[];
+    var hasCat = !!it.categoryId;
+    var photo = currentEditPhoto();
+    var h = '<div class="card">';
+    h += '<div class="photo-edit"><div class="thumb big" id="photoPreview">'+previewHtml(photo, it.name)+'</div>';
+    h += '<div class="pe-btns"><button class="btn small ghost" onclick="__editPhoto()"><span class="bi">'+ico('camera',20)+'</span>拍照／選照片</button><button class="btn small ghost" onclick="__removePhoto()">移除照片</button></div></div>';
+
+    h += '<div class="field"><label>品名</label><input id="f_name" value="'+esc(it.name)+'" placeholder="輸入，或點下面的名字" oninput="__nameTyped()">';
+    h += '<div class="chip-scroll">';
+    suggestNames(it.id).forEach(function(n){ h += '<button type="button" class="chip" onclick="__pickName(this.textContent)">'+esc(n)+'</button>'; });
+    h += '</div><div class="chip-hint">← 左右滑動，最近賣過的菜排在前面</div></div>';
+
+    h += '<div class="field"><label>分類（選了就用分類的組合價，不用單品定價）</label><select id="f_cat" onchange="__toggleCatFields(this.value)"><option value="">不分類（單品定價）</option>';
+    cats.forEach(function(c){ h += '<option value="'+c.id+'"'+(it.categoryId===c.id?' selected':'')+'>'+esc(c.name)+'（'+esc(c.priceLabel)+'）</option>'; });
+    h += '</select></div>';
+
+    h += '<div id="priceUnitFields" style="display:'+(hasCat?'none':'block')+';">';
+    h += '<div class="field"><label>價格（元）</label><input id="f_price" type="number" inputmode="numeric" value="'+esc(it.price)+'"></div>';
+    h += renderUnitField(it) + '</div>';
+
+    h += renderBestBeforeField(it);
+    h += '<div class="field"><label>保存小提醒（選填）</label><input id="f_tip" value="'+esc(it.storageTip)+'" placeholder="例如：冷藏保存，建議2天內食用"></div>';
+    h += '<div class="instock-row"><span>今天有貨</span><div class="switch'+(it.inStock?' on':'')+'" id="f_stock" onclick="this.classList.toggle(\'on\')"></div></div>';
+    h += '<div class="edit-actions"><button class="btn small main" onclick="__saveItem(\''+it.id+'\')">儲存</button><button class="btn small ghost" onclick="__cancelEdit()">取消</button></div></div>';
+    return h;
+  }
+  window.__toggleCatFields = function(val){
+    var box = document.getElementById('priceUnitFields');
+    if(box) box.style.display = val ? 'none' : 'block';
+  };
+  window.__pickName = function(n){
+    document.getElementById('f_name').value = n;
+    updatePreview();
+  };
+  window.__nameTyped = function(){ if(!currentEditPhoto()) updatePreview(); };
+
+  window.__addItem = function(){
+    pruneDrafts();
+    var it = blankItem(); state.data.items.unshift(it); state.editingId = it.id; state.editPhoto = undefined;
+    render(); toTop();
+  };
+  window.__editItem = function(id){ pruneDrafts(); state.editingId = id; state.editPhoto = undefined; render(); };
+  window.__cancelEdit = function(){
+    pruneDrafts(); render();
+  };
+  window.__saveItem = async function(id){
+    var it = state.data.items.find(function(x){return x.id===id;});
+    if(!it) return;
+    var name = document.getElementById('f_name').value.trim();
+    if(!name){ showAlert('請輸入品名，或點上面的菜名快速選擇'); return; }
+    it.name = name;
+    it.categoryId = document.getElementById('f_cat').value;
+    if(!it.categoryId){
+      it.price = Number(document.getElementById('f_price').value) || 0;
+      var sel = document.getElementById('f_unit_select').value;
+      it.unit = (sel==='__custom__') ? (document.getElementById('f_unit_custom').value.trim() || '份') : sel;
+    }
+    it.bestBefore = document.getElementById('f_best').value;
+    it.storageTip = document.getElementById('f_tip').value.trim();
+    it.inStock = document.getElementById('f_stock').classList.contains('on');
+    if(state.editPhoto!==undefined) it.photo = state.editPhoto;
+    state.editPhoto = undefined;
+    // keep going if more photo drafts are waiting for a name
+    var next = state.data.items.find(function(x){return !x.name;});
+    state.editingId = next ? next.id : null;
+    await persistAndFlash(next ? '已儲存，繼續幫下一張照片取名' : '已儲存');
+    if(next) toTop();
+  };
+  window.__deleteItem = function(id){
+    showConfirm('確定要刪除這項嗎？', async function(){
+      state.data.items = state.data.items.filter(function(x){return x.id!==id;});
+      if(state.editingId===id) state.editingId = null;
+      await persistAndFlash('已刪除');
+    });
+  };
+  window.__quickToggleStock = async function(id){
+    var it = state.data.items.find(function(x){return x.id===id;});
+    if(!it) return;
+    it.inStock = !it.inStock;
+    await persistAndFlash(it.inStock ? '已標示有貨' : '已標示售完');
+  };
+
+  /* ---------- photos ---------- */
+  function resizeImage(file, size){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(){
+        var img = new Image();
+        img.onload = function(){
+          var s = Math.min(img.width, img.height);
+          var sx = (img.width - s) / 2, sy = (img.height - s) / 2;
+          var c = document.createElement('canvas'); c.width = size; c.height = size;
+          c.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, size, size);
+          resolve(c.toDataURL('image/jpeg', 0.72));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+  window.__pickPhotos = function(){ document.getElementById('photoInput').click(); };
+  window.__editPhoto = function(){ document.getElementById('editPhotoInput').click(); };
+  window.__removePhoto = function(){ state.editPhoto = ''; updatePreview(); };
+
+  document.getElementById('photoInput').addEventListener('change', async function(e){
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    if(!files.length || state.mode!=='owner') return;
+    pruneDrafts();
+    state.otab = 'items'; state.copyDraft = null;
+    var made = [];
+    for(var i=0;i<files.length;i++){
+      try{
+        var url = await resizeImage(files[i], 200);
+        var it = blankItem(); it.photo = url; made.push(it);
+      }catch(err){}
+    }
+    if(!made.length){ showAlert('這張照片讀不進來，換一張試試看'); return; }
+    for(var j=made.length-1;j>=0;j--){ state.data.items.unshift(made[j]); }
+    state.editingId = made[0].id; state.editPhoto = undefined;
+    render(); toTop();
+    showToast('收到 '+made.length+' 張照片，幫它取個名字吧');
+  });
+  document.getElementById('editPhotoInput').addEventListener('change', async function(e){
+    var f = (e.target.files || [])[0];
+    e.target.value = '';
+    if(!f) return;
+    try{ state.editPhoto = await resizeImage(f, 200); updatePreview(); }
+    catch(err){ showAlert('這張照片讀不進來，換一張試試看'); }
+  });
+
+  /* ---------- copy yesterday ---------- */
+  window.__openCopy = function(){
+    var d = state.data, last = d.history[0];
+    if(!last) return;
+    pruneDrafts();
+    var have = {};
+    d.items.forEach(function(i){ have[i.name] = true; });
+    state.copyDraft = {
+      date: last.date,
+      rows: last.items.map(function(src){
+        var exists = !!have[src.name];
+        return {src:src, exists:exists, checked:!exists, price:src.price};
+      })
+    };
+    render(); toTop();
+  };
+  function shiftedBest(src, fromDate){
+    if(!src.bestBefore) return '';
+    var off = daysBetween(fromDate, src.bestBefore);
+    return off>=0 ? ymd(addDays(parseYmd(todayStr()), off)) : '';
+  }
+  function renderCopyScreen(){
+    var cd = state.copyDraft, d = state.data;
+    var n = cd.rows.filter(function(r){return r.checked && !r.exists;}).length;
+    var h = '<div class="copy-head"><button class="back" onclick="__cancelCopy()">‹ 返回</button><h2>同昨天複製</h2><p class="help" style="margin:0;">這是 '+fmtMD(cd.date)+' 的品項。勾選今天有的，順便改一下價格。賞味期限會照原本的天數順延。</p></div>';
+    cd.rows.forEach(function(r, idx){
+      var s = r.src;
+      var catOk = s.categoryId && d.categories.some(function(c){return c.id===s.categoryId;});
+      h += '<div class="copy-row'+(r.exists?' exists':'')+'">';
+      h += '<div class="check'+(r.checked&&!r.exists?' on':'')+'" onclick="__copyToggle('+idx+')">'+(r.checked&&!r.exists?'✓':'')+'</div>';
+      h += '<div class="thumb">'+thumbHtml(s)+'</div>';
+      h += '<div class="cr-info"><div class="nm">'+esc(s.name)+'</div>';
+      var sub = [];
+      if(r.exists) sub.push('今天已上架');
+      else{
+        if(catOk) sub.push(ico('tag',14)+esc(categoryLabel(s.categoryId)));
+        var nb = shiftedBest(s, cd.date);
+        if(nb) sub.push(ico('calendar',14)+'期限 '+fmtMD(nb));
+      }
+      if(sub.length) h += '<small>'+sub.join('　')+'</small>';
+      h += '</div>';
+      if(!r.exists && !catOk){
+        h += '<div class="price-box">$<input type="number" inputmode="numeric" value="'+esc(r.price)+'" oninput="__copyPrice('+idx+',this.value)">/'+esc(s.unit||'份')+'</div>';
+      }
+      h += '</div>';
+    });
+    h += '<div class="sticky-bar"><button class="btn small ghost" onclick="__copyAll()">全選／取消</button><button class="btn main full" style="flex:1;" onclick="__copyConfirm()">上架勾選的 '+n+' 項</button></div>';
+    return h;
+  }
+  window.__cancelCopy = function(){ state.copyDraft = null; render(); toTop(); };
+  window.__copyToggle = function(i){
+    var r = state.copyDraft.rows[i]; if(r.exists) return;
+    r.checked = !r.checked; render();
+  };
+  window.__copyAll = function(){
+    var rows = state.copyDraft.rows.filter(function(r){return !r.exists;});
+    var allOn = rows.every(function(r){return r.checked;});
+    rows.forEach(function(r){ r.checked = !allOn; });
+    render();
+  };
+  window.__copyPrice = function(i, v){ state.copyDraft.rows[i].price = v; };
+  window.__copyConfirm = async function(){
+    var cd = state.copyDraft, d = state.data, count = 0;
+    cd.rows.forEach(function(r){
+      if(!r.checked || r.exists) return;
+      var s = r.src;
+      var catOk = s.categoryId && d.categories.some(function(c){return c.id===s.categoryId;});
+      d.items.push({
+        id:uid(), name:s.name,
+        price: catOk ? s.price : (Number(r.price) || 0),
+        unit:s.unit || '份',
+        categoryId: catOk ? s.categoryId : '',
+        bestBefore: shiftedBest(s, cd.date),
+        storageTip: s.storageTip || '',
+        photo: s.photo || '',
+        inStock:true
+      });
+      count++;
+    });
+    if(!count){ showAlert('還沒有勾選任何品項喔'); return; }
+    state.copyDraft = null;
+    await persistAndFlash('已上架 '+count+' 項');
+    toTop();
+  };
+
+  /* ---------- owner: categories ---------- */
+  function renderOwnerCats(){
+    var d = state.data;
+    var h = '<div class="section-title"><span>分類促銷</span></div><p class="help">例如「任選3樣 $100」。把品項歸到分類後，就用這個組合價，不用個別標價。</p><div class="card">';
+    if(!(d.categories||[]).length) h += '<p class="help">還沒有分類，在下面新增一個吧。</p>';
+    (d.categories||[]).forEach(function(cat){
+      if(state.editingCategoryId===cat.id){
+        h += '<div class="cat-row" style="display:block;">';
+        h += '<div class="field"><label>分類名稱</label><input id="catEditName" value="'+esc(cat.name)+'"></div>';
+        h += '<div class="field"><label>價格標示</label><input id="catEditPrice" value="'+esc(cat.priceLabel)+'"></div>';
+        h += '<div class="edit-actions"><button class="btn small main" onclick="__saveCategoryEdit(\''+cat.id+'\')">儲存</button><button class="btn small ghost" onclick="__cancelCategoryEdit()">取消</button></div></div>';
+      }else{
+        h += '<div class="cat-row"><div class="info">'+esc(cat.name)+'<span>'+esc(cat.priceLabel)+'</span></div>';
+        h += '<div><button class="icon-btn" onclick="__editCategory(\''+cat.id+'\')">編輯</button><button class="icon-btn del" onclick="__deleteCategory(\''+cat.id+'\')">刪除</button></div></div>';
+      }
+    });
+    h += '<div class="row2" style="margin-top:12px;"><div class="field"><input id="newCatName" placeholder="分類名稱，如：特價野菜"></div><div class="field"><input id="newCatPrice" placeholder="價格，如：任選3樣$100"></div></div>';
+    h += '<button class="btn small main" onclick="__addCategory()">＋ 新增分類</button></div>';
+    return h;
+  }
+  window.__addCategory = async function(){
+    var name = document.getElementById('newCatName').value.trim();
+    var price = document.getElementById('newCatPrice').value.trim();
+    if(!name||!price){ showAlert('請輸入分類名稱與價格標示'); return; }
+    state.data.categories.push({id:uid(),name:name,priceLabel:price});
+    await persistAndFlash('已新增分類');
+  };
+  window.__editCategory = function(id){ state.editingCategoryId=id; render(); };
+  window.__cancelCategoryEdit = function(){ state.editingCategoryId=null; render(); };
+  window.__saveCategoryEdit = async function(id){
+    var cat = state.data.categories.find(function(c){return c.id===id;});
+    if(!cat) return;
+    var name = document.getElementById('catEditName').value.trim();
+    var price = document.getElementById('catEditPrice').value.trim();
+    if(!name||!price){ showAlert('請輸入分類名稱與價格標示'); return; }
+    cat.name = name; cat.priceLabel = price;
+    state.editingCategoryId = null;
+    await persistAndFlash();
+  };
+  window.__deleteCategory = function(id){
+    showConfirm('刪除分類後，原本歸類在這裡的品項會變成單品定價（價格要自己補上），確定刪除？', async function(){
+      state.data.categories = state.data.categories.filter(function(c){return c.id!==id;});
+      state.data.items.forEach(function(it){ if(it.categoryId===id) it.categoryId=''; });
+      await persistAndFlash('已刪除分類');
+    });
+  };
+
+  /* ---------- owner: board + settings ---------- */
+  function renderOwnerBoard(){
+    var d = state.data, h = '';
+    h += '<div class="section-title"><span>公佈欄</span></div><div class="card">';
+    h += '<p class="help">顯示在顧客頁面的「公佈欄」，有內容時選單上會出現紅點。例如公休、換地點。</p>';
+    h += '<div class="field"><textarea id="announceInput" placeholder="例如：本週六公休一天，下週恢復正常營業">'+esc(d.announcement||'')+'</textarea></div>';
+    h += '<button class="btn small main" onclick="__saveAnnouncement()">更新公告</button></div>';
+    h += '<div class="section-title"><span>LINE 社群連結</span></div><div class="card">';
+    h += '<div class="field"><input id="lineUrlInput" value="'+esc(d.lineUrl||'')+'" placeholder="貼上 LINE 社群／群組邀請連結"></div>';
+    h += '<button class="btn small main" onclick="__saveLineUrl()">更新連結</button></div>';
+    return h;
+  }
+  window.__saveAnnouncement = async function(){
+    state.data.announcement = document.getElementById('announceInput').value.trim();
+    await persistAndFlash('公告已更新');
+  };
+  window.__saveLineUrl = async function(){
+    state.data.lineUrl = document.getElementById('lineUrlInput').value.trim();
+    await persistAndFlash('連結已更新');
+  };
+  function renderOwnerSettings(){
+    var d = state.data, h = '';
+    h += '<div class="section-title"><span>攤位名稱</span></div><div class="card">';
+    h += '<div class="field"><input id="stallNameInput" value="'+esc(d.stallName)+'"></div>';
+    h += '<button class="btn small main" onclick="__saveStallName()">更新名稱</button></div>';
+    if(sb){
+      h += '<div class="section-title"><span>登入密碼</span></div><div class="card">';
+      h += '<div class="field"><input id="newPin" type="password" autocomplete="new-password" placeholder="輸入新密碼（至少 6 碼）"></div>';
+      h += '<button class="btn small main" onclick="__changePin()">更新密碼</button></div>';
+    }else{
+      h += '<div class="section-title"><span>管理密碼</span></div><div class="card">';
+      h += '<div class="field"><input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="輸入新的 4 碼密碼"></div>';
+      h += '<button class="btn small main" onclick="__changePin()">更新密碼</button></div>';
+    }
+    h += '<button class="btn danger full" onclick="__logout()">登出</button>';
+    return h;
+  }
+  window.__saveStallName = async function(){
+    var v = document.getElementById('stallNameInput').value.trim();
+    if(!v) return;
+    state.data.stallName = v;
+    await persistAndFlash('名稱已更新');
+  };
+  window.__changePin = async function(){
+    if(sb){
+      var pw = document.getElementById('newPin').value;
+      if(pw.length<6){ showAlert('密碼至少需要 6 碼'); return; }
+      var r; try{ r = await sb.auth.updateUser({password:pw}); }catch(e){ r={error:e}; }
+      showAlert(r.error ? '更新失敗，請稍後再試' : '密碼已更新');
+      return;
+    }
+    var v = document.getElementById('newPin').value.replace(/\D/g,'').slice(0,4);
+    if(v.length!==4){ showAlert('請輸入 4 碼數字密碼'); return; }
+    var ok = await setPin(v);
+    showAlert(ok ? '密碼已更新' : '更新失敗，請稍後再試');
+  };
+
+  async function refreshForCustomer(){
+    if(!sb || state.mode!=='customer' || state.authed) return;
+    var before = state.data && state.data.updatedAt;
+    await loadData();
+    if(!state.loadError && state.data.updatedAt!==before) render();
+  }
+  async function boot(){
+    if(CFG.supabaseUrl && !sb){ state.loadError = true; state.data = defaultData(); render(); return; }
+    if(sb){ try{ var s0 = await sb.auth.getSession(); state.session = !!(s0 && s0.data && s0.data.session); }catch(e){} }
+    await loadData();
+    render();
+    if(sb){
+      setInterval(refreshForCustomer, 60000);
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshForCustomer(); });
+    }
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
