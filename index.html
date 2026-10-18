@@ -63,8 +63,10 @@
   .back-owner{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:60;background:var(--blue);color:var(--cream);border:2px solid var(--ink);border-radius:99px;padding:8px 18px;font-size:.82rem;box-shadow:0 3px 0 rgba(59,42,30,.3);cursor:pointer;}
 
   /* ---------- customer ---------- */
-  .notice-strip{width:100%;display:flex;align-items:center;gap:8px;background:var(--mustard);color:var(--ink);border:2px solid var(--mustard-edge);border-radius:16px;padding:10px 14px;margin-bottom:16px;font-size:.86rem;text-align:left;cursor:pointer;}
-  .notice-strip .ns-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .notice-strip{width:100%;display:flex;align-items:flex-start;gap:8px;background:var(--mustard);color:var(--ink);border:2px solid var(--mustard-edge);border-radius:16px;padding:10px 14px;margin-bottom:16px;font-size:.86rem;line-height:1.55;text-align:left;}
+  .notice-strip .ns-text{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;}
+  .notice-strip svg{flex-shrink:0;margin-top:1px;}
+  .hint-line{font-size:.74rem;color:var(--muted);margin:0 4px 10px;text-align:right;}
   .chev{color:var(--muted);}
   .category-block{background:var(--tangerine);border:2px solid var(--tangerine-edge);border-radius:24px;padding:12px;margin-bottom:18px;}
   .cat-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 4px 10px;}
@@ -73,7 +75,9 @@
   .section-label{font-size:.95rem;margin:6px 4px 10px;padding-left:9px;border-left:5px solid var(--green);}
   .item-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .mini-card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:9px;box-shadow:0 3px 0 var(--line);display:flex;gap:8px;align-items:flex-start;min-width:0;}
+  .mini-card{cursor:pointer;}
   .mini-card.sold-out{opacity:.55;}
+  .thumb.zoomable,.thumb.zoomable img{cursor:zoom-in;}
   .mini-card.sold-out .thumb{filter:grayscale(1);}
   .thumb{width:44px;height:44px;border-radius:50%;background:var(--green-soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
   .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
@@ -82,10 +86,10 @@
   .thumb.big{width:72px;height:72px;}
   .mc-body{flex:1;min-width:0;}
   .mc-body .l1{display:flex;justify-content:space-between;align-items:baseline;gap:4px;}
-  .mc-body .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem;}
+  .mc-body .nm{flex:1;min-width:0;word-break:break-word;font-size:.95rem;line-height:1.3;}
   .mc-body .price{color:var(--persimmon);font-size:.95rem;white-space:nowrap;flex-shrink:0;}
   .mc-body .price small{color:var(--muted);font-size:.68rem;}
-  .mc-body .l2{margin-top:2px;font-size:.7rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .mc-body .l2{margin-top:2px;font-size:.7rem;color:var(--muted);line-height:1.4;word-break:break-word;}
   .mc-body .l2 .ii{display:inline-block;vertical-align:-2px;margin-right:2px;}
   .sold-tag{display:inline-block;background:var(--ink);color:var(--cream);font-size:.62rem;padding:1px 8px;border-radius:99px;}
   .empty-note{text-align:center;padding:44px 20px;color:var(--muted);font-size:.9rem;}
@@ -189,6 +193,35 @@
   .modal-actions .btn{flex:1;margin-top:0;}
   #toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%) translateY(14px);background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:99px;font-size:.88rem;opacity:0;pointer-events:none;transition:all .25s;z-index:900;max-width:90%;text-align:center;}
   #toast.show{opacity:.96;transform:translateX(-50%) translateY(0);}
+  .modal-box.wide{max-width:360px;max-height:86vh;overflow-y:auto;}
+  .detail-photo{width:180px;height:180px;margin:0 auto 14px;border-radius:50%;background:var(--green-soft);border:3px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .detail-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .detail-photo.zoomable,.detail-photo.zoomable img{cursor:zoom-in;}
+  .detail-photo .vi{display:block;width:82%;height:82%;}
+  .detail-photo .vi svg{width:100%;height:100%;}
+  .detail-name{font-size:1.3rem;text-align:center;margin-bottom:4px;word-break:break-word;}
+  .detail-price{text-align:center;color:var(--persimmon);font-size:1.1rem;margin-bottom:12px;}
+  .detail-row{background:var(--field);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:.9rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;}
+  .detail-row b{display:block;font-size:.74rem;color:var(--muted);font-weight:400;margin-bottom:2px;}
+  .detail-sold{display:inline-block;background:var(--muted);color:var(--cream);border-radius:99px;padding:2px 12px;font-size:.8rem;}
+  #zoomRoot .zoom-overlay{position:fixed;inset:0;background:rgba(30,20,12,.88);z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out;}
+  #zoomRoot img{max-width:100%;max-height:100%;border-radius:18px;object-fit:contain;background:var(--surface);}
+  #zoomRoot .zoom-close{position:fixed;top:14px;right:16px;color:#fff;font-size:1.6rem;line-height:1;}
+  #cropRoot .modal-overlay{z-index:2500;}
+  .crop-box{text-align:center;}
+  .crop-hint{font-size:.8rem;color:var(--muted);margin:-8px 0 10px;}
+  .crop-wrap{position:relative;margin:0 auto 12px;touch-action:none;}
+  .crop-wrap canvas{display:block;border-radius:14px;background:#000;touch-action:none;cursor:grab;}
+  .crop-wrap .crop-circle{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(255,255,255,.95);box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none;clip-path:inset(0 round 14px);}
+  #cropZoom{width:100%;margin:0 0 14px;accent-color:var(--accent);}
+  .clone-row{margin-bottom:12px;}
+  .quick-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px;}
+  .quick-chips .chip{display:inline-flex;align-items:center;gap:6px;}
+  .quick-chips .chip .x{font-size:1rem;line-height:1;color:var(--danger);cursor:pointer;padding:0 2px;}
+  .quick-add{display:flex;gap:8px;}
+  .quick-add input{flex:1;min-width:0;}
+  .quick-add .btn{margin-top:0;flex-shrink:0;}
+  .mini-link{background:none;border:none;color:var(--accent);font-size:.78rem;text-decoration:underline;padding:2px 0;margin-top:4px;cursor:pointer;}
   .loading{padding:80px 20px;text-align:center;color:var(--muted);}
   .file-hidden{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;}
 </style>
@@ -198,6 +231,8 @@
 <body>
 <div id="root"><div class="loading">載入中…</div></div>
 <div id="modalRoot"></div>
+<div id="cropRoot"></div>
+<div id="zoomRoot"></div>
 <div id="toast"></div>
 <input type="file" id="photoInput" class="file-hidden" accept="image/*" multiple>
 <input type="file" id="editPhotoInput" class="file-hidden" accept="image/*">
@@ -205,17 +240,15 @@
 <script>
 (function(){
   var KEY = 'stall-data';
-  var HIST_KEY = 'stall-history';
-  var PIN_KEY = 'stall-pin';
   var CFG = window.STALL_CONFIG || {};
-  var sb = null;   // Supabase client; null = demo mode (data stays in this browser only)
+  var sb = null;   // Supabase client (required; there is no offline/demo mode)
   if(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase && window.supabase.createClient){
     try{ sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); }catch(e){ sb = null; }
   }
-  var DEFAULT_PIN = '0000';
   var DEFAULT_LINE_URL = 'https://line.me/ti/g2/aOV_jeTfJAOwgdhXLmyzBPedvcWFWpEEmeK9sA?utm_source=invitation&utm_medium=link_copy&utm_campaign=default';
   var COMMON_NAMES = ['高麗菜','小白菜','青江菜','地瓜葉','空心菜','菠菜','A菜','韭菜','小黃瓜','絲瓜','茄子','番茄','玉米','花椰菜','四季豆','南瓜','白蘿蔔','紅蘿蔔','馬鈴薯','洋蔥','青蔥','蒜頭','薑','辣椒','香菇','豆芽菜'];
   var UNIT_PRESETS = ['斤','把','顆','包'];
+  var DEFAULT_TIPS = ['冷藏保存，建議2天內食用','冷藏保存，建議3天內食用完畢','常溫避光保存','建議當天或隔天食用最新鮮','陰涼通風處可放兩週'];
 
   /* =====================================================================
      Illustrations: cute sticker-style SVGs (dark brown outline, flat fills,
@@ -404,148 +437,98 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function ii(name, size){ return '<span class="ii">'+ico(name, size||14)+'</span>'; }
 
-  /* ---------- storage (shared storage if available, otherwise localStorage) ---------- */
+  /* ---------- storage (Supabase only) ---------- */
   var store = {
     get: async function(k){
-      if(sb){
-        var r = await sb.from('kv').select('value').eq('key',k).maybeSingle();
-        if(r.error) throw r.error;
-        if(!r.data){ var nf = new Error('not found'); nf.notFound = true; throw nf; }
-        return {value:r.data.value};
-      }
-      if(window.storage && typeof window.storage.get==='function'){ return await window.storage.get(k,true); }
-      var v0 = localStorage.getItem(k);
-      if(v0===null){ var nf2 = new Error('not found'); nf2.notFound = true; throw nf2; }
-      return {value:v0};
+      var r = await sb.from('kv').select('value').eq('key',k).maybeSingle();
+      if(r.error) throw r.error;
+      if(!r.data){ var nf = new Error('not found'); nf.notFound = true; throw nf; }
+      return {value:r.data.value};
+    },
+    stamp: async function(k){
+      var r = await sb.from('kv').select('updated_at').eq('key',k).maybeSingle();
+      if(r.error) throw r.error;
+      return r.data ? r.data.updated_at : null;
     },
     set: async function(k,v){
-      if(sb){
-        var r = await sb.from('kv').upsert({key:k, value:v, updated_at:new Date().toISOString()});
-        if(r.error) throw r.error;
-        return true;
-      }
-      if(window.storage && typeof window.storage.set==='function'){ return await window.storage.set(k,v,true); }
-      localStorage.setItem(k,v); return true;
+      var r = await sb.from('kv').upsert({key:k, value:v, updated_at:new Date().toISOString()});
+      if(r.error) throw r.error;
+      return true;
     }
   };
 
   /* ---------- data ---------- */
   function defaultData(){
-    var catId = uid();
     return {
       stallName:'阿爸阿母的菜攤',
       updatedAt:new Date().toISOString(),
-      listDate:todayStr(),
       lineUrl:DEFAULT_LINE_URL,
       announcement:'',
-      categories: sb ? [] : [{id:catId,name:'今日特價區',priceLabel:'任選3樣 $100'}],
-      history:[],
-      items: sb ? [] : [
-        {id:uid(),name:'高麗菜',price:35,unit:'顆',categoryId:'',bestBefore:'',storageTip:'冷藏保存，建議3天內食用完畢',photo:'',inStock:true},
-        {id:uid(),name:'小黃瓜',price:25,unit:'斤',categoryId:catId,bestBefore:'',storageTip:'冷藏保存，建議2天內食用完畢',photo:'',inStock:true},
-        {id:uid(),name:'地瓜葉',price:30,unit:'把',categoryId:catId,bestBefore:'',storageTip:'建議當天或隔天食用最新鮮',photo:'',inStock:true}
-      ]
+      categories:[],
+      items:[],
+      quickNames:COMMON_NAMES.slice(),
+      quickTips:DEFAULT_TIPS.slice()
     };
   }
   function migrate(d){
     d.categories = d.categories || [];
-    d.history = d.history || [];
     d.items = d.items || [];
     if(d.lineUrl===undefined) d.lineUrl = DEFAULT_LINE_URL;
     if(d.announcement===undefined) d.announcement = '';
-    if(!d.listDate) d.listDate = todayStr();
+    if(!Array.isArray(d.quickNames)) d.quickNames = COMMON_NAMES.slice();
+    if(!Array.isArray(d.quickTips)) d.quickTips = DEFAULT_TIPS.slice();
     d.items.forEach(function(it){
       if(it.categoryId===undefined) it.categoryId='';
       if(it.photo===undefined) it.photo='';
       delete it.recipes; delete it.recipe;
     });
+    delete d.listDate; delete d.history;
     return d;
   }
 
   var state = {
     data:null, mode:'customer', tab:'home', otab:'items', authed:false,
-    pinInput:'', pinError:'', editingId:null, editingCategoryId:null,
-    editPhoto:undefined, copyDraft:null,
-    loadError:false, loadedAt:null, historyLoaded:false, historyDirty:false, session:false, loginEmail:''
+    pinError:'', editingId:null, editingCategoryId:null,
+    editPhoto:undefined, cloneFrom:null,
+    loadError:false, loadedAt:null, stampSeen:null, session:false, loginEmail:''
   };
   var root = document.getElementById('root');
 
-  // Loads the daily data. In backend mode a network error must NEVER fall back to defaults
+  // Loads the data. A network error must NEVER fall back to defaults
   // (the owner could then overwrite real data), so it is reported instead.
   async function loadData(){
     state.loadError = false;
     try{
       var res = await store.get(KEY);
-      var d = migrate(JSON.parse(res.value));
-      if(d.history && d.history.length){ state.historyLoaded = true; state.historyDirty = true; } // legacy: history stored inside main key
-      else{ d.history = state.data && state.historyLoaded ? state.data.history : []; }
-      state.data = d;
+      state.data = migrate(JSON.parse(res.value));
     }catch(e){
-      if(sb && !e.notFound){ state.loadError = true; if(!state.data) state.data = defaultData(); return; }
+      if(!e.notFound){ state.loadError = true; if(!state.data) state.data = defaultData(); return; }
       state.data = defaultData();
-      state.historyLoaded = true;
-      if(!sb){ try{ await store.set(KEY, JSON.stringify(state.data)); }catch(e2){} }
     }
     state.loadedAt = state.data.updatedAt;
   }
-  async function loadHistory(){
-    try{
-      var res = await store.get(HIST_KEY);
-      state.data.history = JSON.parse(res.value) || [];
-      state.historyLoaded = true;
-    }catch(e){
-      if(e.notFound || !sb){ if(!state.data.history) state.data.history = []; state.historyLoaded = true; }
-      else{ throw e; }
-    }
-  }
   // returns true | false (failed) | 'conflict' (someone else saved in the meantime)
   async function saveData(){
-    if(sb){
-      try{
-        var cur = await store.get(KEY);
-        var remote = JSON.parse(cur.value).updatedAt;
-        if(state.loadedAt && remote && remote !== state.loadedAt){
-          await loadData();
-          return 'conflict';
-        }
-      }catch(e){ if(!e.notFound) return false; }
-    }
-    state.data.updatedAt = new Date().toISOString();
-    var copy = Object.assign({}, state.data, {items: state.data.items.filter(function(i){return i.name;}), history: []});
     try{
-      if(state.historyDirty && state.historyLoaded){
-        await store.set(HIST_KEY, JSON.stringify(state.data.history));
-        state.historyDirty = false;
+      var cur = await store.get(KEY);
+      var remote = JSON.parse(cur.value).updatedAt;
+      if(state.loadedAt && remote && remote !== state.loadedAt){
+        await loadData();
+        return 'conflict';
       }
+    }catch(e){ if(!e.notFound) return false; }
+    state.data.updatedAt = new Date().toISOString();
+    var copy = Object.assign({}, state.data, {items: state.data.items.filter(function(i){return i.name;})});
+    try{
       await store.set(KEY, JSON.stringify(copy));
       state.loadedAt = state.data.updatedAt;
       return true;
     }catch(e){ return false; }
   }
-  async function getPin(){
-    try{ var res = await store.get(PIN_KEY); return JSON.parse(res.value).pin; }
-    catch(e){ return DEFAULT_PIN; }
-  }
-  async function setPin(p){
-    try{ await store.set(PIN_KEY, JSON.stringify({pin:p})); return true; }
-    catch(e){ return false; }
-  }
 
-  // New day: archive the previous list so the owner can copy it, and start an empty list.
-  function ensureToday(){
-    var d = state.data, t = todayStr();
-    if(d.listDate===t) return false;
-    var items = (d.items||[]).filter(function(i){return i.name;});
-    if(items.length){ d.history.unshift({date:d.listDate, items:items}); }
-    d.history = d.history.slice(0,7);
-    state.historyDirty = true;
-    d.history.forEach(function(h,idx){ if(idx>0){ h.items.forEach(function(i){ i.photo=''; }); } });
-    d.items = []; d.listDate = t;
-    return true;
-  }
   function pruneDrafts(){
     state.data.items = state.data.items.filter(function(i){return i.name;});
-    state.editingId = null; state.editPhoto = undefined;
+    state.editingId = null; state.editPhoto = undefined; state.cloneFrom = null;
   }
 
   /* ---------- modal / toast ---------- */
@@ -606,7 +589,7 @@
 
   /* ---------- customer ---------- */
   function renderMiniCard(it, showPrice){
-    var h = '<div class="mini-card'+(it.inStock?'':' sold-out')+'"><div class="thumb">'+thumbHtml(it)+'</div><div class="mc-body">';
+    var h = '<div class="mini-card'+(it.inStock?'':' sold-out')+'" onclick="__openDetail(\''+it.id+'\')"><div class="thumb'+(it.photo?' zoomable':'')+'"'+(it.photo?' onclick="event.stopPropagation();__zoomItem(\''+it.id+'\')"':'')+'>'+thumbHtml(it)+'</div><div class="mc-body">';
     h += '<div class="l1"><span class="nm">'+esc(it.name)+'</span>';
     if(showPrice){ h += '<span class="price">$'+esc(it.price)+'<small>/'+esc(it.unit||'份')+'</small></span>'; }
     h += '</div>';
@@ -625,14 +608,13 @@
 
   function renderHomeTab(){
     var d = state.data, h = '';
-    var fresh = d.listDate===todayStr();
-    var items = fresh ? (d.items||[]).filter(function(i){return i.name;}) : [];
+    var items = (d.items||[]).filter(function(i){return i.name;});
     if(d.announcement && d.announcement.trim()){
-      var first = d.announcement.trim().split('\n')[0];
-      h += '<button class="notice-strip" onclick="__tab(\'board\')">'+ico('pin',22)+'<span class="ns-text">'+esc(first)+'</span><span class="chev">›</span></button>';
+      h += '<div class="notice-strip">'+ico('pin',22)+'<span class="ns-text">'+esc(d.announcement.trim())+'</span></div>';
     }
+    if(items.length){ h += '<div class="hint-line">點商品可看詳情、放大照片</div>'; }
     if(!items.length){
-      return h + '<div class="empty-note"><div class="big">'+ico('basket',72)+'</div>今天還沒更新<br><small>晚點再來看看，或到「社群」加入群組收通知</small></div>';
+      return h + '<div class="empty-note"><div class="big">'+ico('basket',72)+'</div>目前沒有商品<br><small>晚點再來看看，或到「社群」加入群組收通知</small></div>';
     }
     (d.categories||[]).forEach(function(cat){
       var ci = items.filter(function(it){return it.categoryId===cat.id;}).sort(byStock);
@@ -669,7 +651,7 @@
     var d = state.data;
     var hasNotice = !!(d.announcement && d.announcement.trim());
     var html = '<div class="app">';
-    html += heroHtml('今日菜單', d.stallName, '更新時間 '+fmtDate(d.updatedAt), 'cabbage', 'tomato');
+    html += heroHtml('今日菜單', d.stallName, '最後更新 '+fmtDate(d.updatedAt), 'cabbage', 'tomato');
     html += '<div class="content">';
     if(state.tab==='board') html += renderBoardTab();
     else if(state.tab==='community') html += renderCommunityTab();
@@ -689,36 +671,23 @@
 
   /* ---------- lock ---------- */
   window.__goLock = function(){
-    if(sb && state.session){ enterOwner(); return; }
-    state.mode='lock'; state.pinError=''; state.pinInput=''; render(); toTop();
+    if(state.session){ enterOwner(); return; }
+    state.mode='lock'; state.pinError=''; render(); toTop();
   };
   function renderLock(){
     var html = '<div class="app owner-mode">';
-    html += heroHtml('老闆專用', '老闆登入', sb ? '輸入帳號與密碼' : '輸入管理密碼', 'carrot', 'pumpkin');
-    if(sb){
-      html += '<div class="lock-screen"><p>請輸入老闆的 Email 與密碼</p>';
-      html += '<div class="field"><input id="emailField" type="email" autocomplete="username" placeholder="Email" value="'+esc(state.loginEmail)+'"></div>';
-      html += '<div class="field"><input id="passField" type="password" autocomplete="current-password" placeholder="密碼"></div>';
-      html += '<div class="error-text">'+esc(state.pinError)+'</div>';
-      html += '<div><button class="btn main" id="loginBtn" onclick="__submitLogin()">登入</button></div>';
-    }else{
-      html += '<div class="lock-screen"><p>請輸入 4 碼管理密碼（預設 0000，登入後可修改）</p>';
-      html += '<input class="pin-input" id="pinField" type="tel" inputmode="numeric" maxlength="4" value="'+esc(state.pinInput)+'" placeholder="····">';
-      html += '<div class="error-text">'+esc(state.pinError)+'</div>';
-      html += '<div><button class="btn main" onclick="__submitPin()">登入</button></div>';
-    }
+    html += heroHtml('老闆專用', '老闆登入', '輸入帳號與密碼', 'carrot', 'pumpkin');
+    html += '<div class="lock-screen"><p>請輸入老闆的 Email 與密碼</p>';
+    html += '<div class="field"><input id="emailField" type="email" autocomplete="username" placeholder="Email" value="'+esc(state.loginEmail)+'"></div>';
+    html += '<div class="field"><input id="passField" type="password" autocomplete="current-password" placeholder="密碼"></div>';
+    html += '<div class="error-text">'+esc(state.pinError)+'</div>';
+    html += '<div><button class="btn main" id="loginBtn" onclick="__submitLogin()">登入</button></div>';
     html += '<div style="margin-top:8px;"><button class="btn small ghost" onclick="__backToCustomer()">返回首頁</button></div></div></div>';
     root.innerHTML = html;
-    if(sb){
-      var ef = document.getElementById('emailField'), pf = document.getElementById('passField');
-      ef.addEventListener('input',function(e){ state.loginEmail = e.target.value; });
-      pf.addEventListener('keydown',function(e){ if(e.key==='Enter') window.__submitLogin(); });
-      (state.loginEmail ? pf : ef).focus();
-      return;
-    }
-    var f = document.getElementById('pinField'); f.focus();
-    f.addEventListener('input',function(e){ state.pinInput=e.target.value.replace(/\D/g,'').slice(0,4); e.target.value=state.pinInput; });
-    f.addEventListener('keydown',function(e){ if(e.key==='Enter') window.__submitPin(); });
+    var ef = document.getElementById('emailField'), pf = document.getElementById('passField');
+    ef.addEventListener('input',function(e){ state.loginEmail = e.target.value; });
+    pf.addEventListener('keydown',function(e){ if(e.key==='Enter') window.__submitLogin(); });
+    (state.loginEmail ? pf : ef).focus();
   }
   window.__backToCustomer = function(){ state.mode='customer'; state.tab='community'; render(); toTop(); };
   window.__retryLoad = async function(){ await loadData(); render(); };
@@ -727,20 +696,9 @@
   async function enterOwner(){
     await loadData();
     if(state.loadError){ state.mode='owner'; state.authed=true; render(); showAlert('連不上資料庫，請檢查網路後再試'); return; }
-    try{ if(!state.historyLoaded || sb) await loadHistory(); }
-    catch(e){ showAlert('讀取昨天的資料失敗，請檢查網路後再試'); return; }
     state.authed = true; state.mode = 'owner'; state.otab = 'items'; state.pinError = '';
-    if(ensureToday()){
-      var r = await saveData();
-      if(r!==true) showAlert('今天的清單建立失敗，請檢查網路後再試');
-    }
     render(); toTop();
   }
-  window.__submitPin = async function(){
-    var pin = await getPin();
-    if(state.pinInput===pin){ await enterOwner(); }
-    else{ state.pinError = '密碼不正確，請再試一次'; render(); }
-  };
   window.__submitLogin = async function(){
     var email = (document.getElementById('emailField').value||'').trim();
     var pass = document.getElementById('passField').value||'';
@@ -763,7 +721,7 @@
   function renderOwner(){
     var d = state.data;
     var html = '<div class="app owner-mode">';
-    html += heroHtml('老闆後台', d.stallName, '更新時間 '+fmtDate(d.updatedAt), 'carrot', 'pumpkin');
+    html += heroHtml('老闆後台', d.stallName, '最後更新 '+fmtDate(d.updatedAt), 'carrot', 'pumpkin');
     html += '<div class="content">';
     if(state.otab==='cats') html += renderOwnerCats();
     else if(state.otab==='board') html += renderOwnerBoard();
@@ -784,14 +742,14 @@
   }
   window.__ownerNav = function(k){
     pruneDrafts();
-    state.editingCategoryId = null; state.copyDraft = null;
+    state.editingCategoryId = null;
     if(k==='home'){ state.mode='customer'; state.tab='home'; }
     else{ state.otab = k; }
     render(); toTop();
   };
   window.__logout = function(){
-    if(sb){ state.session=false; try{ sb.auth.signOut(); }catch(e){} }
-    pruneDrafts(); state.copyDraft=null; state.authed=false; state.mode='customer'; state.tab='home';
+    state.session=false; try{ sb.auth.signOut(); }catch(e){}
+    pruneDrafts(); state.authed=false; state.mode='customer'; state.tab='home';
     render(); toTop();
   };
 
@@ -803,16 +761,11 @@
   function blankItem(){ return {id:uid(),name:'',price:'',unit:'把',categoryId:'',bestBefore:'',storageTip:'',photo:'',inStock:true}; }
 
   function renderOwnerItems(){
-    if(state.copyDraft) return renderCopyScreen();
     var d = state.data, h = '';
     h += '<div class="action-row"><button class="big-btn primary" onclick="__pickPhotos()">'+ico('camera',38)+'拍照上架</button><button class="big-btn" onclick="__addItem()">'+ico('plus',38)+'手動新增</button></div>';
-    var last = d.history && d.history[0];
-    if(last){
-      h += '<button class="copy-btn" onclick="__openCopy()">'+ico('calendar',36)+'<span class="ct"><span>同昨天複製</span><small>'+fmtMD(last.date)+' 賣過的 '+last.items.length+' 項，只要勾有無、改價格</small></span><span class="chev">›</span></button>';
-    }
-    h += '<div class="section-title"><span>今日上架</span><small>共 '+d.items.filter(function(i){return i.name;}).length+' 項</small></div>';
+    h += '<div class="section-title"><span>上架商品</span><small>共 '+d.items.filter(function(i){return i.name;}).length+' 項</small></div>';
     if(!d.items.length){
-      h += '<div class="empty-note" style="padding:30px 20px;"><div class="big">'+ico('basket',64)+'</div>今天還沒有品項<br><small>拍張照片，或用上面的「同昨天複製」快速上架</small></div>';
+      h += '<div class="empty-note" style="padding:30px 20px;"><div class="big">'+ico('basket',64)+'</div>還沒有商品<br><small>拍張照片，或按「手動新增」開始上架</small></div>';
     }
     d.items.forEach(function(it){
       h += (state.editingId===it.id) ? renderEditCard(it) : renderItemSummary(it);
@@ -821,11 +774,11 @@
   }
 
   function renderItemSummary(it){
-    var h = '<div class="card item-card"><div class="ic-top"><div class="thumb">'+thumbHtml(it)+'</div><div class="ic-info"><div class="nm">'+(esc(it.name)||'（未命名）')+'</div>';
+    var h = '<div class="card item-card"><div class="ic-top"><div class="thumb'+(it.photo?' zoomable':'')+'"'+(it.photo?' onclick="__zoomItem(\''+it.id+'\')"':'')+'>'+thumbHtml(it)+'</div><div class="ic-info"><div class="nm">'+(esc(it.name)||'（未命名）')+'</div>';
     if(it.categoryId){ h += '<div class="sub">'+ico('tag',15)+esc(categoryLabel(it.categoryId))+'</div>'; }
     else{ h += '<div class="sub price">$'+esc(it.price||0)+' / '+esc(it.unit||'')+'</div>'; }
     h += '</div><div class="stock"><div class="switch'+(it.inStock?' on':'')+'" onclick="__quickToggleStock(\''+it.id+'\')"></div><small>'+(it.inStock?'有貨':'售完')+'</small></div></div>';
-    h += '<div class="ic-actions"><button class="btn small ghost" onclick="__editItem(\''+it.id+'\')">編輯</button><button class="btn small danger" onclick="__deleteItem(\''+it.id+'\')">刪除</button></div></div>';
+    h += '<div class="ic-actions"><button class="btn small ghost" onclick="__editItem(\''+it.id+'\')">編輯</button><button class="btn small ghost" onclick="__cloneItem(\''+it.id+'\')">複製</button><button class="btn small danger" onclick="__deleteItem(\''+it.id+'\')">刪除</button></div></div>';
     return h;
   }
 
@@ -872,14 +825,6 @@
     hidden.value = ymd(addDays(parseYmd(todayStr()), days));
   };
 
-  function suggestNames(currentId){
-    var d = state.data, taken = {}, out = [], seen = {};
-    d.items.forEach(function(i){ if(i.name && i.id!==currentId) taken[i.name]=true; });
-    function add(n){ if(n && !taken[n] && !seen[n]){ seen[n]=true; out.push(n); } }
-    (d.history||[]).forEach(function(h){ h.items.forEach(function(i){ add(i.name); }); });
-    COMMON_NAMES.forEach(add);
-    return out.slice(0,30);
-  }
   function currentEditPhoto(){
     var it = state.data.items.find(function(x){return x.id===state.editingId;});
     return state.editPhoto!==undefined ? state.editPhoto : (it ? it.photo : '');
@@ -890,7 +835,9 @@
   function updatePreview(){
     var p = document.getElementById('photoPreview'); if(!p) return;
     var nm = document.getElementById('f_name');
-    p.innerHTML = previewHtml(currentEditPhoto(), nm ? nm.value : '');
+    var ph = currentEditPhoto();
+    p.classList.toggle('zoomable', !!ph);
+    p.innerHTML = previewHtml(ph, nm ? nm.value : '');
   }
 
   function renderEditCard(it){
@@ -898,13 +845,18 @@
     var hasCat = !!it.categoryId;
     var photo = currentEditPhoto();
     var h = '<div class="card">';
-    h += '<div class="photo-edit"><div class="thumb big" id="photoPreview">'+previewHtml(photo, it.name)+'</div>';
+    h += '<div class="photo-edit"><div class="thumb big'+(photo?' zoomable':'')+'" id="photoPreview" onclick="__zoomEdit()">'+previewHtml(photo, it.name)+'</div>';
     h += '<div class="pe-btns"><button class="btn small ghost" onclick="__editPhoto()"><span class="bi">'+ico('camera',20)+'</span>拍照／選照片</button><button class="btn small ghost" onclick="__removePhoto()">移除照片</button></div></div>';
 
+    if(!it.name && state.data.items.some(function(x){return x.name;})){
+      h += '<div class="field clone-row"><label>複製已建立的品項（只要改品名就能存）</label><select id="f_clone" onchange="__cloneFromSelect(this.value)"><option value="">不複製，從空白開始</option>';
+      state.data.items.forEach(function(x){ if(x.name) h += '<option value="'+x.id+'">'+esc(x.name)+'</option>'; });
+      h += '</select></div>';
+    }
     h += '<div class="field"><label>品名</label><input id="f_name" value="'+esc(it.name)+'" placeholder="輸入，或點下面的名字" oninput="__nameTyped()">';
-    h += '<div class="chip-scroll">';
-    suggestNames(it.id).forEach(function(n){ h += '<button type="button" class="chip" onclick="__pickName(this.textContent)">'+esc(n)+'</button>'; });
-    h += '</div><div class="chip-hint">← 左右滑動，最近賣過的菜排在前面</div></div>';
+    h += '<div class="chip-scroll" id="nameChips">';
+    (state.data.quickNames||[]).forEach(function(n){ h += '<button type="button" class="chip" onclick="__pickName(this.textContent)">'+esc(n)+'</button>'; });
+    h += '</div><button type="button" class="mini-link" onclick="__addQuickFromField(\'quickNames\',\'f_name\',\'nameChips\',\'__pickName\')">＋ 把目前輸入的名字存成常用</button><div class="chip-hint">← 左右滑動；要刪除常用名字，到「設定」整理</div></div>';
 
     h += '<div class="field"><label>分類（選了就用分類的組合價，不用單品定價）</label><select id="f_cat" onchange="__toggleCatFields(this.value)"><option value="">不分類（單品定價）</option>';
     cats.forEach(function(c){ h += '<option value="'+c.id+'"'+(it.categoryId===c.id?' selected':'')+'>'+esc(c.name)+'（'+esc(c.priceLabel)+'）</option>'; });
@@ -915,11 +867,100 @@
     h += renderUnitField(it) + '</div>';
 
     h += renderBestBeforeField(it);
-    h += '<div class="field"><label>保存小提醒（選填）</label><input id="f_tip" value="'+esc(it.storageTip)+'" placeholder="例如：冷藏保存，建議2天內食用"></div>';
+    h += '<div class="field"><label>保存小提醒（選填）</label><input id="f_tip" value="'+esc(it.storageTip)+'" placeholder="輸入，或點下面的句子">';
+    h += '<div class="chip-scroll" id="tipChips">';
+    (state.data.quickTips||[]).forEach(function(t){ h += '<button type="button" class="chip" onclick="__pickTip(this.textContent)">'+esc(t)+'</button>'; });
+    h += '</div><button type="button" class="mini-link" onclick="__addQuickFromField(\'quickTips\',\'f_tip\',\'tipChips\',\'__pickTip\')">＋ 把目前輸入的提醒存成常用</button></div>';
     h += '<div class="instock-row"><span>今天有貨</span><div class="switch'+(it.inStock?' on':'')+'" id="f_stock" onclick="this.classList.toggle(\'on\')"></div></div>';
     h += '<div class="edit-actions"><button class="btn small main" onclick="__saveItem(\''+it.id+'\')">儲存</button><button class="btn small ghost" onclick="__cancelEdit()">取消</button></div></div>';
     return h;
   }
+  window.__pickTip = function(t){ document.getElementById('f_tip').value = t; };
+  // Save the current text of a field into an owner-defined quick-pick list, without losing the unsaved form.
+  window.__addQuickFromField = async function(listKey, fieldId, chipsId, pickFn){
+    var v = (document.getElementById(fieldId).value||'').trim();
+    if(!v){ showToast('先在上面輸入內容'); return; }
+    var list = state.data[listKey] = state.data[listKey] || [];
+    if(list.indexOf(v)!==-1){ showToast('已經在常用清單裡了'); return; }
+    list.push(v);
+    var ok = await saveData();
+    if(ok===true){
+      var box = document.getElementById(chipsId);
+      if(box){ var b = document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=v; b.onclick=function(){ window[pickFn](v); }; box.appendChild(b); box.scrollLeft = box.scrollWidth; }
+      showToast('已存成常用');
+    }else{
+      list.pop();
+      if(ok==='conflict'){ render(); showAlert('另一支手機剛剛更新過內容，已為你載入最新版本，請再操作一次'); }
+      else showAlert('儲存失敗，請檢查網路後再試一次');
+    }
+  };
+  function cloneFields(src){
+    return {categoryId:src.categoryId||'', price:src.price, unit:src.unit||'份', bestBefore:src.bestBefore||'', storageTip:src.storageTip||'', inStock:src.inStock!==false, photo:src.photo||''};
+  }
+  // Copy button on an existing item: a new draft with everything copied except the name.
+  window.__cloneItem = function(id){
+    var src = state.data.items.find(function(x){return x.id===id;});
+    if(!src) return;
+    pruneDrafts();
+    var it = blankItem(); Object.assign(it, cloneFields(src), {photo:''});
+    state.data.items.unshift(it); state.editingId = it.id; state.editPhoto = src.photo || '';
+    state.cloneFrom = {id:src.id, name:src.name};
+    render(); toTop();
+    showToast('已複製，請改一個新的品名');
+  };
+  // Picker inside the new-item form: fill the form in place.
+  window.__cloneFromSelect = function(id){
+    var src = state.data.items.find(function(x){return x.id===id;});
+    if(!src){ state.cloneFrom = null; return; }
+    state.cloneFrom = {id:src.id, name:src.name};
+    var f = cloneFields(src);
+    var cat = document.getElementById('f_cat'); cat.value = f.categoryId; __toggleCatFields(f.categoryId);
+    document.getElementById('f_price').value = f.price===''||f.price==null ? '' : f.price;
+    var sel = document.getElementById('f_unit_select'), custom = document.getElementById('f_unit_custom');
+    if(UNIT_PRESETS.indexOf(f.unit)!==-1){ sel.value = f.unit; custom.value=''; __toggleUnitCustom(f.unit); }
+    else{ sel.value='__custom__'; custom.value=f.unit; __toggleUnitCustom('__custom__'); }
+    var mode = bestBeforeMode(f.bestBefore);
+    document.getElementById('f_best').value = f.bestBefore;
+    document.getElementById('f_best_custom').value = f.bestBefore;
+    document.getElementById('f_best_custom').style.display = mode==='custom' ? 'block' : 'none';
+    Array.prototype.forEach.call(document.getElementById('bestChipGroup').children, function(c){ c.classList.toggle('active', mode!=='' && c.getAttribute('data-key')===mode); });
+    document.getElementById('f_tip').value = f.storageTip;
+    document.getElementById('f_stock').classList.toggle('on', f.inStock);
+    state.editPhoto = f.photo; updatePreview();
+    var nm = document.getElementById('f_name'); nm.value = ''; nm.focus();
+    showToast('已複製設定，請填新的品名');
+  };
+
+  /* ---------- zoom + detail ---------- */
+  function openLightbox(url){
+    if(!url) return;
+    var z = document.getElementById('zoomRoot');
+    z.innerHTML = '<div class="zoom-overlay" id="zoomOverlay"><span class="zoom-close">×</span><img src="'+esc(url)+'" alt=""></div>';
+    document.getElementById('zoomOverlay').onclick = function(){ z.innerHTML=''; };
+  }
+  window.__zoomItem = function(id){
+    var it = state.data.items.find(function(x){return x.id===id;});
+    if(it) openLightbox(it.photo);
+  };
+  window.__zoomEdit = function(){ openLightbox(currentEditPhoto()); };
+  window.__openDetail = function(id){
+    var it = state.data.items.find(function(x){return x.id===id;});
+    if(!it) return;
+    var h = '<div class="modal-overlay" id="detailOverlay"><div class="modal-box wide" id="detailBox">';
+    h += '<div class="detail-photo'+(it.photo?' zoomable':'')+'"'+(it.photo?' onclick="__zoomItem(\''+it.id+'\')"':'')+'>'+(it.photo?'<img src="'+esc(it.photo)+'" alt="">':'<span class="vi">'+vegSvg(it.name,120)+'</span>')+'</div>';
+    h += '<div class="detail-name">'+esc(it.name)+'</div>';
+    if(!it.inStock){ h += '<div style="text-align:center;margin-bottom:10px;"><span class="detail-sold">今日售完</span></div>'; }
+    var cat = it.categoryId ? (state.data.categories||[]).find(function(c){return c.id===it.categoryId;}) : null;
+    if(cat){ h += '<div class="detail-price">'+esc(cat.name)+'　'+esc(cat.priceLabel)+'</div>'; }
+    else{ h += '<div class="detail-price">$'+esc(it.price||0)+' / '+esc(it.unit||'份')+'</div>'; }
+    if(it.bestBefore){ h += '<div class="detail-row"><b>賞味期限</b>'+fmtMD(it.bestBefore)+' 前</div>'; }
+    if(it.storageTip){ h += '<div class="detail-row"><b>保存小提醒</b>'+esc(it.storageTip)+'</div>'; }
+    h += '<div class="modal-actions"><button class="btn small main" id="detailClose">關閉</button></div></div></div>';
+    var mr = document.getElementById('modalRoot'); mr.innerHTML = h;
+    document.getElementById('detailClose').onclick = function(){ mr.innerHTML=''; };
+    document.getElementById('detailOverlay').onclick = function(e){ if(e.target.id==='detailOverlay') mr.innerHTML=''; };
+  };
+
   window.__toggleCatFields = function(val){
     var box = document.getElementById('priceUnitFields');
     if(box) box.style.display = val ? 'none' : 'block';
@@ -944,6 +985,7 @@
     if(!it) return;
     var name = document.getElementById('f_name').value.trim();
     if(!name){ showAlert('請輸入品名，或點上面的菜名快速選擇'); return; }
+    if(state.cloneFrom && state.cloneFrom.name===name){ showAlert('這是複製來的品項，請先改成新的品名再儲存'); return; }
     it.name = name;
     it.categoryId = document.getElementById('f_cat').value;
     if(!it.categoryId){
@@ -955,7 +997,7 @@
     it.storageTip = document.getElementById('f_tip').value.trim();
     it.inStock = document.getElementById('f_stock').classList.contains('on');
     if(state.editPhoto!==undefined) it.photo = state.editPhoto;
-    state.editPhoto = undefined;
+    state.editPhoto = undefined; state.cloneFrom = null;
     // keep going if more photo drafts are waiting for a name
     var next = state.data.items.find(function(x){return !x.name;});
     state.editingId = next ? next.id : null;
@@ -977,23 +1019,57 @@
   };
 
   /* ---------- photos ---------- */
-  function resizeImage(file, size){
-    return new Promise(function(resolve, reject){
-      var reader = new FileReader();
-      reader.onload = function(){
+  // Shows a square crop window (drag to move, slider to zoom). Resolves a JPEG data URL,
+  // null if the person cancels, or undefined if the file cannot be read.
+  var PHOTO_SIZE = 360;
+  function cropImage(file, label){
+    return new Promise(function(resolve){
+      var fr = new FileReader();
+      fr.onerror = function(){ resolve(undefined); };
+      fr.onload = function(){
         var img = new Image();
-        img.onload = function(){
-          var s = Math.min(img.width, img.height);
-          var sx = (img.width - s) / 2, sy = (img.height - s) / 2;
-          var c = document.createElement('canvas'); c.width = size; c.height = size;
-          c.getContext('2d').drawImage(img, sx, sy, s, s, 0, 0, size, size);
-          resolve(c.toDataURL('image/jpeg', 0.72));
-        };
-        img.onerror = reject;
-        img.src = reader.result;
+        img.onerror = function(){ resolve(undefined); };
+        img.onload = function(){ openCrop(img); };
+        img.src = fr.result;
       };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+      fr.readAsDataURL(file);
+      function openCrop(img){
+        var V = Math.max(200, Math.min(300, window.innerWidth - 80)), S = V*2;
+        var base = Math.max(V/img.width, V/img.height), z = 1, ox = 0, oy = 0;
+        var cr = document.getElementById('cropRoot');
+        cr.innerHTML = '<div class="modal-overlay"><div class="modal-box crop-box"><div class="modal-msg">'+esc(label||'調整照片範圍')+'</div><div class="crop-hint">拖曳照片移動，滑桿放大縮小</div>'
+          + '<div class="crop-wrap" style="width:'+V+'px;height:'+V+'px"><canvas id="cropCanvas" width="'+S+'" height="'+S+'" style="width:'+V+'px;height:'+V+'px"></canvas><div class="crop-circle"></div></div>'
+          + '<input type="range" id="cropZoom" min="1" max="4" step="0.02" value="1" aria-label="縮放">'
+          + '<div class="modal-actions"><button class="btn small ghost" id="cropCancel">取消</button><button class="btn small main" id="cropOk">完成</button></div></div></div>';
+        var cv = document.getElementById('cropCanvas'), c = cv.getContext('2d');
+        function clamp(){
+          var mx = (img.width*base*z - V)/2, my = (img.height*base*z - V)/2;
+          ox = Math.max(-mx, Math.min(mx, ox)); oy = Math.max(-my, Math.min(my, oy));
+        }
+        function paint(ctx, size){
+          var k = size/V, w = img.width*base*z*k, h = img.height*base*z*k;
+          ctx.fillStyle = '#000'; ctx.fillRect(0,0,size,size);
+          ctx.drawImage(img, size/2 - w/2 + ox*k, size/2 - h/2 + oy*k, w, h);
+        }
+        paint(c, S);
+        var drag = null;
+        cv.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, y:e.clientY}; try{ cv.setPointerCapture(e.pointerId); }catch(x){} });
+        cv.addEventListener('pointermove', function(e){
+          if(!drag) return;
+          ox += e.clientX - drag.x; oy += e.clientY - drag.y; drag = {x:e.clientX, y:e.clientY};
+          clamp(); paint(c, S);
+        });
+        function end(){ drag = null; }
+        cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+        cv.addEventListener('wheel', function(e){ e.preventDefault(); var zr = document.getElementById('cropZoom'); zr.value = Math.max(1, Math.min(4, z + (e.deltaY<0?0.15:-0.15))); zr.dispatchEvent(new Event('input')); }, {passive:false});
+        document.getElementById('cropZoom').addEventListener('input', function(e){ z = Number(e.target.value); clamp(); paint(c, S); });
+        document.getElementById('cropCancel').onclick = function(){ cr.innerHTML=''; resolve(null); };
+        document.getElementById('cropOk').onclick = function(){
+          var out = document.createElement('canvas'); out.width = PHOTO_SIZE; out.height = PHOTO_SIZE;
+          paint(out.getContext('2d'), PHOTO_SIZE);
+          cr.innerHTML=''; resolve(out.toDataURL('image/jpeg', 0.7));
+        };
+      }
     });
   }
   window.__pickPhotos = function(){ document.getElementById('photoInput').click(); };
@@ -1005,15 +1081,15 @@
     e.target.value = '';
     if(!files.length || state.mode!=='owner') return;
     pruneDrafts();
-    state.otab = 'items'; state.copyDraft = null;
-    var made = [];
+    state.otab = 'items';
+    var made = [], bad = 0;
     for(var i=0;i<files.length;i++){
-      try{
-        var url = await resizeImage(files[i], 200);
-        var it = blankItem(); it.photo = url; made.push(it);
-      }catch(err){}
+      var url = await cropImage(files[i], files.length>1 ? '調整照片範圍（第 '+(i+1)+' / '+files.length+' 張）' : '調整照片範圍');
+      if(url===undefined){ bad++; continue; }
+      if(url===null) continue;
+      var it = blankItem(); it.photo = url; made.push(it);
     }
-    if(!made.length){ showAlert('這張照片讀不進來，換一張試試看'); return; }
+    if(!made.length){ if(bad) showAlert('這張照片讀不進來，換一張試試看'); return; }
     for(var j=made.length-1;j>=0;j--){ state.data.items.unshift(made[j]); }
     state.editingId = made[0].id; state.editPhoto = undefined;
     render(); toTop();
@@ -1023,94 +1099,11 @@
     var f = (e.target.files || [])[0];
     e.target.value = '';
     if(!f) return;
-    try{ state.editPhoto = await resizeImage(f, 200); updatePreview(); }
-    catch(err){ showAlert('這張照片讀不進來，換一張試試看'); }
+    var url = await cropImage(f);
+    if(url===undefined){ showAlert('這張照片讀不進來，換一張試試看'); return; }
+    if(url===null) return;
+    state.editPhoto = url; updatePreview();
   });
-
-  /* ---------- copy yesterday ---------- */
-  window.__openCopy = function(){
-    var d = state.data, last = d.history[0];
-    if(!last) return;
-    pruneDrafts();
-    var have = {};
-    d.items.forEach(function(i){ have[i.name] = true; });
-    state.copyDraft = {
-      date: last.date,
-      rows: last.items.map(function(src){
-        var exists = !!have[src.name];
-        return {src:src, exists:exists, checked:!exists, price:src.price};
-      })
-    };
-    render(); toTop();
-  };
-  function shiftedBest(src, fromDate){
-    if(!src.bestBefore) return '';
-    var off = daysBetween(fromDate, src.bestBefore);
-    return off>=0 ? ymd(addDays(parseYmd(todayStr()), off)) : '';
-  }
-  function renderCopyScreen(){
-    var cd = state.copyDraft, d = state.data;
-    var n = cd.rows.filter(function(r){return r.checked && !r.exists;}).length;
-    var h = '<div class="copy-head"><button class="back" onclick="__cancelCopy()">‹ 返回</button><h2>同昨天複製</h2><p class="help" style="margin:0;">這是 '+fmtMD(cd.date)+' 的品項。勾選今天有的，順便改一下價格。賞味期限會照原本的天數順延。</p></div>';
-    cd.rows.forEach(function(r, idx){
-      var s = r.src;
-      var catOk = s.categoryId && d.categories.some(function(c){return c.id===s.categoryId;});
-      h += '<div class="copy-row'+(r.exists?' exists':'')+'">';
-      h += '<div class="check'+(r.checked&&!r.exists?' on':'')+'" onclick="__copyToggle('+idx+')">'+(r.checked&&!r.exists?'✓':'')+'</div>';
-      h += '<div class="thumb">'+thumbHtml(s)+'</div>';
-      h += '<div class="cr-info"><div class="nm">'+esc(s.name)+'</div>';
-      var sub = [];
-      if(r.exists) sub.push('今天已上架');
-      else{
-        if(catOk) sub.push(ico('tag',14)+esc(categoryLabel(s.categoryId)));
-        var nb = shiftedBest(s, cd.date);
-        if(nb) sub.push(ico('calendar',14)+'期限 '+fmtMD(nb));
-      }
-      if(sub.length) h += '<small>'+sub.join('　')+'</small>';
-      h += '</div>';
-      if(!r.exists && !catOk){
-        h += '<div class="price-box">$<input type="number" inputmode="numeric" value="'+esc(r.price)+'" oninput="__copyPrice('+idx+',this.value)">/'+esc(s.unit||'份')+'</div>';
-      }
-      h += '</div>';
-    });
-    h += '<div class="sticky-bar"><button class="btn small ghost" onclick="__copyAll()">全選／取消</button><button class="btn main full" style="flex:1;" onclick="__copyConfirm()">上架勾選的 '+n+' 項</button></div>';
-    return h;
-  }
-  window.__cancelCopy = function(){ state.copyDraft = null; render(); toTop(); };
-  window.__copyToggle = function(i){
-    var r = state.copyDraft.rows[i]; if(r.exists) return;
-    r.checked = !r.checked; render();
-  };
-  window.__copyAll = function(){
-    var rows = state.copyDraft.rows.filter(function(r){return !r.exists;});
-    var allOn = rows.every(function(r){return r.checked;});
-    rows.forEach(function(r){ r.checked = !allOn; });
-    render();
-  };
-  window.__copyPrice = function(i, v){ state.copyDraft.rows[i].price = v; };
-  window.__copyConfirm = async function(){
-    var cd = state.copyDraft, d = state.data, count = 0;
-    cd.rows.forEach(function(r){
-      if(!r.checked || r.exists) return;
-      var s = r.src;
-      var catOk = s.categoryId && d.categories.some(function(c){return c.id===s.categoryId;});
-      d.items.push({
-        id:uid(), name:s.name,
-        price: catOk ? s.price : (Number(r.price) || 0),
-        unit:s.unit || '份',
-        categoryId: catOk ? s.categoryId : '',
-        bestBefore: shiftedBest(s, cd.date),
-        storageTip: s.storageTip || '',
-        photo: s.photo || '',
-        inStock:true
-      });
-      count++;
-    });
-    if(!count){ showAlert('還沒有勾選任何品項喔'); return; }
-    state.copyDraft = null;
-    await persistAndFlash('已上架 '+count+' 項');
-    toTop();
-  };
 
   /* ---------- owner: categories ---------- */
   function renderOwnerCats(){
@@ -1179,20 +1172,37 @@
     state.data.lineUrl = document.getElementById('lineUrlInput').value.trim();
     await persistAndFlash('連結已更新');
   };
+  function renderQuickCard(title, key, inputId, ph){
+    var list = state.data[key] || [], h = '<div class="section-title"><span>'+esc(title)+'</span></div><div class="card">';
+    if(!list.length) h += '<p class="help">還沒有項目，在下面新增。</p>';
+    h += '<div class="quick-chips">';
+    list.forEach(function(v,i){ h += '<span class="chip">'+esc(v)+'<span class="x" role="button" aria-label="刪除" onclick="__delQuick(\''+key+'\','+i+')">×</span></span>'; });
+    h += '</div><div class="quick-add"><div class="field" style="margin:0;flex:1;"><input id="'+inputId+'" placeholder="'+esc(ph)+'"></div><button class="btn small main" onclick="__addQuick(\''+key+'\',\''+inputId+'\')">新增</button></div></div>';
+    return h;
+  }
+  window.__addQuick = async function(key, inputId){
+    var v = (document.getElementById(inputId).value||'').trim();
+    if(!v) return;
+    var list = state.data[key] = state.data[key] || [];
+    if(list.indexOf(v)!==-1){ showToast('已經有這一項了'); return; }
+    list.push(v);
+    await persistAndFlash('已新增');
+  };
+  window.__delQuick = async function(key, i){
+    var list = state.data[key] || [];
+    list.splice(i,1);
+    await persistAndFlash('已刪除');
+  };
   function renderOwnerSettings(){
     var d = state.data, h = '';
     h += '<div class="section-title"><span>攤位名稱</span></div><div class="card">';
     h += '<div class="field"><input id="stallNameInput" value="'+esc(d.stallName)+'"></div>';
     h += '<button class="btn small main" onclick="__saveStallName()">更新名稱</button></div>';
-    if(sb){
-      h += '<div class="section-title"><span>登入密碼</span></div><div class="card">';
-      h += '<div class="field"><input id="newPin" type="password" autocomplete="new-password" placeholder="輸入新密碼（至少 6 碼）"></div>';
-      h += '<button class="btn small main" onclick="__changePin()">更新密碼</button></div>';
-    }else{
-      h += '<div class="section-title"><span>管理密碼</span></div><div class="card">';
-      h += '<div class="field"><input id="newPin" type="tel" inputmode="numeric" maxlength="4" placeholder="輸入新的 4 碼密碼"></div>';
-      h += '<button class="btn small main" onclick="__changePin()">更新密碼</button></div>';
-    }
+    h += renderQuickCard('常用品名（新增商品時快速選取）','quickNames','qnInput','例如：A菜');
+    h += renderQuickCard('常用保存提醒（新增商品時快速選取）','quickTips','qtInput','例如：冷藏保存，建議2天內食用');
+    h += '<div class="section-title"><span>登入密碼</span></div><div class="card">';
+    h += '<div class="field"><input id="newPin" type="password" autocomplete="new-password" placeholder="輸入新密碼（至少 6 碼）"></div>';
+    h += '<button class="btn small main" onclick="__changePin()">更新密碼</button></div>';
     h += '<button class="btn danger full" onclick="__logout()">登出</button>';
     return h;
   }
@@ -1203,34 +1213,32 @@
     await persistAndFlash('名稱已更新');
   };
   window.__changePin = async function(){
-    if(sb){
-      var pw = document.getElementById('newPin').value;
-      if(pw.length<6){ showAlert('密碼至少需要 6 碼'); return; }
-      var r; try{ r = await sb.auth.updateUser({password:pw}); }catch(e){ r={error:e}; }
-      showAlert(r.error ? '更新失敗，請稍後再試' : '密碼已更新');
-      return;
-    }
-    var v = document.getElementById('newPin').value.replace(/\D/g,'').slice(0,4);
-    if(v.length!==4){ showAlert('請輸入 4 碼數字密碼'); return; }
-    var ok = await setPin(v);
-    showAlert(ok ? '密碼已更新' : '更新失敗，請稍後再試');
+    var pw = document.getElementById('newPin').value;
+    if(pw.length<6){ showAlert('密碼至少需要 6 碼'); return; }
+    var r; try{ r = await sb.auth.updateUser({password:pw}); }catch(e){ r={error:e}; }
+    showAlert(r.error ? '更新失敗，請稍後再試' : '密碼已更新');
   };
 
+  // Customers poll a tiny timestamp query and only download the full data when it changed.
   async function refreshForCustomer(){
-    if(!sb || state.mode!=='customer' || state.authed) return;
-    var before = state.data && state.data.updatedAt;
-    await loadData();
-    if(!state.loadError && state.data.updatedAt!==before) render();
+    if(state.mode!=='customer' || state.authed) return;
+    try{
+      var st = await store.stamp(KEY);
+      if(st && st!==state.stampSeen){
+        state.stampSeen = st;
+        await loadData();
+        if(!state.loadError) render();
+      }
+    }catch(e){}
   }
   async function boot(){
-    if(CFG.supabaseUrl && !sb){ state.loadError = true; state.data = defaultData(); render(); return; }
-    if(sb){ try{ var s0 = await sb.auth.getSession(); state.session = !!(s0 && s0.data && s0.data.session); }catch(e){} }
+    if(!sb){ state.loadError = true; state.data = defaultData(); render(); return; }
+    try{ var s0 = await sb.auth.getSession(); state.session = !!(s0 && s0.data && s0.data.session); }catch(e){}
     await loadData();
+    try{ state.stampSeen = await store.stamp(KEY); }catch(e){}
     render();
-    if(sb){
-      setInterval(refreshForCustomer, 60000);
-      document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshForCustomer(); });
-    }
+    setInterval(refreshForCustomer, 60000);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshForCustomer(); });
   }
   boot();
 })();
